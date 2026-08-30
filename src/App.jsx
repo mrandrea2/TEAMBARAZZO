@@ -1,6 +1,9 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { DB, ROLES, AGGR, BUDGET, AGGIORNATO_AL, PROPOSTA, COLPI, SQUADRA } from "./listone.js";
 import { dispari, chiave, cassa, pianoDiretta, candidati, alternative, riassunto, analizzaElenco } from "./motore.js";
+import Pallone from "./Pallone.jsx";
+import Studio from "./Studio.jsx";
+import Coach from "./Coach.jsx";
 
 const CHIAVE_SALVATAGGIO = "team-barazzo-v2";
 
@@ -38,11 +41,12 @@ export default function App() {
   const [cerca, setCerca] = useState("");
   const [soloAllerte, setSoloAllerte] = useState(false);
   const [lampo, setLampo] = useState(null);
-  const [ia, setIa] = useState({ caricamento: false, testo: "", titolo: "", fonti: [] });
-  const [domanda, setDomanda] = useState("");
   const [copiato, setCopiato] = useState("");
   const [usciti, setUsciti] = useState("");
-  const rifIa = useRef(null);
+  const [colpiVivi, setColpiVivi] = useState(COLPI);
+  const [mirini, setMirini] = useState([]);
+  const [coachAperto, setCoachAperto] = useState(false);
+  const [domandaAlCoach, setDomandaAlCoach] = useState(null);
 
   useEffect(() => {
     try {
@@ -137,6 +141,26 @@ export default function App() {
     setUsciti(restano.join(", "));
   }
 
+  /** Sostituisce la busta con quella appena generata. */
+  function applicaBusta(voci, colpi) {
+    const nuovoStato = { ...stato };
+    // via i vecchi nomi ancora in attesa, restano presi e usciti
+    DB.forEach((p) => { if (nuovoStato[p.id] === "busta") delete nuovoStato[p.id]; });
+    const nuoveOfferte = { ...offerte };
+    voci.forEach(({ p, cifra }) => {
+      nuovoStato[p.id] = "busta";
+      nuoveOfferte[p.id] = cifra;
+    });
+    setStato(nuovoStato);
+    setOfferte(nuoveOfferte);
+    setColpiVivi(colpi.length ? colpi : COLPI);
+  }
+
+  /** Mette in evidenza i nomi proposti per la diretta. */
+  function applicaProposte(voci) {
+    setMirini(voci.map(({ p, cifra }) => ({ id: p.id, tetto: cifra })));
+  }
+
   function fuori(p) {
     setStato((s) => ({ ...s, [p.id]: "perso" }));
   }
@@ -160,54 +184,14 @@ export default function App() {
 
   /* ---------- assistente ---------- */
 
-  async function chiedi(prompt, titolo) {
-    setIa({ caricamento: true, testo: "", titolo, fonti: [] });
-    setTimeout(() => rifIa.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
-    try {
-      const r = await fetch("/api/claude", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-      });
-      const d = await r.json();
-      if (!r.ok) return setIa({ caricamento: false, testo: d.error || "Richiesta non riuscita.", titolo, fonti: [] });
-      setIa({ caricamento: false, testo: d.text, titolo, fonti: d.fonti || [] });
-    } catch {
-      setIa({ caricamento: false, testo: "Non c'è connessione con il server. Riprova.", titolo, fonti: [] });
-    }
-  }
-
+  /** La lente accanto a un giocatore: gira la domanda al coach. */
   function notizieSu(p) {
-    chiedi(
-      `Notizie degli ultimi 5 giorni su ${p.n} del ${p.t}, Serie A 2026/27. ` +
-        `Solo: infortuni, trasferimenti in corso, titolarità nelle ultime formazioni, chi batte i rigori. ` +
-        `Massimo 6 righe, chiudi con una riga di verdetto: COMPRA, ATTENDI o EVITA, e il perché.`,
-      `Ultime su ${p.n}`
+    setDomandaAlCoach(
+      `Ultime notizie su ${p.n} del ${p.t}: infortuni, mercato, titolarità nelle ultime formazioni, rigori. ` +
+        `Poi dimmi se conviene a me, vista la mia situazione, e fino a quanto posso arrivare.`
     );
-  }
-
-  function consiglioDiretta() {
-    const rosa = presi.map((p) => `${p.n} (${p.t}, ${p.r}) pagato ${prezzi[p.id]}`).join("; ") || "nessuno";
-    const vuoti = ROLES.filter((R) => c.mancanti[R.k] > 0)
-      .map((R) => `${c.mancanti[R.k]} ${R.label.toLowerCase()}`)
-      .join(", ");
-    chiedi(
-      `Sono in un'asta di fantacalcio Serie A 2026/27. La prima fase a buste chiuse è finita, ora si va all'asta a chiamata (si paga uno più dell'ultimo rilancio).\n` +
-        `Squadra: Team Barazzo. Budget totale ${BUDGET}.\n` +
-        `Già presi: ${rosa}.\nSpesi ${c.spesi}, mi restano ${c.residuo} crediti.\n` +
-        `Mi mancano: ${vuoti || "nessuno"}.\n` +
-        `Giocatori già andati ad altri: ${persi.map((p) => p.n).join(", ") || "nessuno"}.\n\n` +
-        `Controlla le ultime notizie e dimmi come spendere i crediti rimasti: quali ruoli coprire per primi, ` +
-        `quattro nomi concreti ancora disponibili con il prezzo massimo a cui arrivare, e su quale reparto NON spendere. ` +
-        `Massimo 12 righe, diretto.`,
-      "Come chiudere la rosa"
-    );
-  }
-
-  function domandaLibera() {
-    if (!domanda.trim()) return;
-    chiedi(domanda, domanda);
-    setDomanda("");
+    setCoachAperto(true);
+    setTimeout(() => document.getElementById("coach")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
   }
 
   /* ---------- listone filtrato ---------- */
@@ -221,6 +205,23 @@ export default function App() {
       .sort((a, b) => b.q - a.q);
   }, [ruolo, cerca, soloAllerte]);
 
+  // Chi il modello non deve più proporre: già mio o già di un altro
+  const esclusi = DB.filter((p) => stato[p.id] === "preso" || stato[p.id] === "perso").map(chiave);
+  const presiTesto = presi.map((p) => `${p.n} (${p.t}, ${p.r}) pagato ${prezzi[p.id]}`);
+
+  // Fotografia dell'asta, rispedita al coach a ogni domanda
+  const contestoCoach = {
+    fase,
+    spesi: c.spesi,
+    residuo: c.residuo,
+    slotVuoti: c.slotVuoti,
+    tettoAssoluto: c.tettoAssoluto,
+    tettiPerSlot: piano.reparti,
+    presi: presiTesto,
+    busta: inBusta.map((p) => `${p.n} (${p.t}, ${p.r}) offerta ${offertaDi(p)}`),
+    usciti: persi.map((p) => p.n),
+  };
+
   const meta = ROLES.find((r) => r.k === ruolo);
   const repartoPiano = piano.reparti.find((r) => r.ruolo === ruolo);
   const tettoRuolo = repartoPiano ? repartoPiano.slot[0] : c.tettoAssoluto;
@@ -230,13 +231,14 @@ export default function App() {
       <header className="testata">
         <div className="testata-interno">
           <div className="stemma">
-            <div className="scudo">
-              <img src="/barazzo.jpeg" alt="Il presidente del Team Barazzo" />
-            </div>
+            <Pallone dimensione={72} />
             <div>
-              <div className="occhiello">PRESIDENTE · ALLENATORE · CAPO SCOUTING</div>
               <h1>{SQUADRA}</h1>
               <div className="sottotitolo">Serie A 2026/27 · {BUDGET} crediti</div>
+              <div className="presidente">
+                <img src="/barazzo.jpeg" alt="" />
+                <span>Andrea · presidente e allenatore</span>
+              </div>
             </div>
           </div>
           <div className="contatori">
@@ -327,6 +329,14 @@ export default function App() {
               </div>
             </section>
 
+            <Studio
+              mode="busta"
+              esclusi={esclusi}
+              presi={presiTesto}
+              residuo={c.residuo}
+              onApplica={applicaBusta}
+            />
+
             <section className="pannello riga-controlli">
               <span className="etichetta">QUANTO RILANCI</span>
               {Object.entries(AGGR).map(([k, a]) => (
@@ -363,9 +373,9 @@ export default function App() {
                           <div style={{ width: `${Math.min(100, (sp / R.budget) * 100)}%` }} className={sp > R.budget ? "riempimento sopra" : "riempimento"} />
                         </div>
                         {g.map((p) => (
-                          <div key={p.id} className={"riga-busta" + (COLPI.includes(chiave(p)) ? " colpo" : "")}>
+                          <div key={p.id} className={"riga-busta" + (colpiVivi.includes(chiave(p)) ? " colpo" : "")}>
                             <span className="nome">
-                              {COLPI.includes(chiave(p)) && <span className="stella">★</span>}
+                              {colpiVivi.includes(chiave(p)) && <span className="stella">★</span>}
                               {p.al && <span className="bang">!</span>} {p.n} <span className="squadra">{p.t}</span>
                             </span>
                             <input
@@ -443,7 +453,6 @@ export default function App() {
             <section className="pannello cassa">
               <div className="pannello-testa">
                 <h2>Cassa</h2>
-                <button className="pieno" onClick={consiglioDiretta}>Come chiudo la rosa?</button>
               </div>
               {c.slotVuoti === 0 ? (
                 <p className="completa">Rosa completa: {presi.length} giocatori, {c.spesi} crediti spesi. Buona stagione.</p>
@@ -487,6 +496,16 @@ export default function App() {
             </section>
 
             {c.slotVuoti > 0 && (
+              <Studio
+                mode="diretta"
+                esclusi={esclusi}
+                presi={presiTesto}
+                residuo={c.residuo}
+                onApplica={applicaProposte}
+              />
+            )}
+
+            {c.slotVuoti > 0 && (
               <section className="pannello">
                 <div className="filtri">
                   {ROLES.filter((R) => c.mancanti[R.k] > 0).map((R) => (
@@ -500,11 +519,13 @@ export default function App() {
                   <span>già andati: {persi.length}</span>
                 </div>
                 <div className="listone">
-                  {candidati(ruolo, stato, tettoRuolo).map((p, i) => (
-                    <div key={p.id} className={"riga-giocatore" + (i === 0 ? " primo" : "")}>
+                  {candidati(ruolo, stato, tettoRuolo).map((p, i) => {
+                    const mirino = mirini.find((m) => m.id === p.id);
+                    return (
+                    <div key={p.id} className={"riga-giocatore" + (i === 0 ? " primo" : "") + (mirino ? " mirino" : "")}>
                       <div className="dati">
                         <div className="intestazione">
-                          {i === 0 && <span className="stella">★</span>}
+                          {(mirino || i === 0) && <span className="stella">★</span>}
                           <strong>{p.n}</strong>
                           <span className="squadra">{p.t}</span>
                           {p.tags.slice(0, 2).map((t) => (
@@ -515,16 +536,16 @@ export default function App() {
                         {p.al && <div className="nota arancio">! {p.al}</div>}
                       </div>
                       <div className="prezzi">
-                        <div className="prezzo">{Math.min(consigliata(p), tettoRuolo)}</div>
+                        <div className="prezzo">{mirino ? mirino.tetto : Math.min(consigliata(p), tettoRuolo)}</div>
                         <div className="listino">non oltre</div>
                       </div>
                       <div className="bottoni">
-                        <Aggiudica p={p} suggerito={Math.min(consigliata(p), tettoRuolo)} onOk={aggiudica} etichetta="Preso" />
+                        <Aggiudica p={p} suggerito={mirino ? mirino.tetto : Math.min(consigliata(p), tettoRuolo)} onOk={aggiudica} etichetta="Preso" />
                         <button className="bordo rosso" onClick={() => scarta(p, false)}>Va a un altro</button>
                         <button className="bordo tenue" onClick={() => notizieSu(p)} title="Ultime notizie">⌕</button>
                       </div>
                     </div>
-                  ))}
+                  );})}
                   {candidati(ruolo, stato, tettoRuolo).length === 0 && (
                     <p className="vuoto">Nessun candidato entro {tettoRuolo} crediti. Alza il tetto liberando slot altrove.</p>
                   )}
@@ -602,35 +623,14 @@ export default function App() {
           )}
         </section>
 
-        {/* ================= ASSISTENTE (sempre visibile) ================= */}
-        <section className="pannello scuro" ref={rifIa}>
-          <div className="pannello-testa">
-            <h2>Controllo notizie</h2>
-          </div>
-          <div className="riga-domanda">
-            <input
-              value={domanda}
-              onChange={(e) => setDomanda(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && domandaLibera()}
-              placeholder="Es. chi gioca punta nella Fiorentina adesso?"
-            />
-            <button className="bordo" onClick={domandaLibera}>Chiedi</button>
-          </div>
-          {ia.caricamento && <p className="attesa">Sto cercando le ultime notizie…</p>}
-          {!ia.caricamento && ia.testo && (
-            <div className="comparsa">
-              <div className="etichetta oro">{ia.titolo.toUpperCase()}</div>
-              <p className="risposta">{ia.testo}</p>
-              {ia.fonti.length > 0 && (
-                <div className="fonti">
-                  {ia.fonti.map((f) => (
-                    <a key={f} href={f} target="_blank" rel="noreferrer">{new URL(f).hostname.replace("www.", "")}</a>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
+        {/* ================= COACH — presente in ogni fase ================= */}
+        <Coach
+          contesto={contestoCoach}
+          aperto={coachAperto}
+          onChiudi={() => setCoachAperto(false)}
+          domandaEsterna={domandaAlCoach}
+          onConsumata={() => setDomandaAlCoach(null)}
+        />
 
         {/* ================= LISTONE (fase 1) ================= */}
         {fase === "buste" && (
@@ -687,6 +687,17 @@ export default function App() {
             </div>
           </section>
         )}
+
+        <button
+          className="bolla-coach"
+          onClick={() => {
+            setCoachAperto(true);
+            document.getElementById("coach")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+          aria-label="Apri il coach"
+        >
+          Coach
+        </button>
 
         <p className="pie">
           {SQUADRA} · quotazioni su scala {BUDGET}, aggiornate al {AGGIORNATO_AL}. Tutto resta salvato su questo dispositivo.

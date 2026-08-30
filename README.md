@@ -147,3 +147,54 @@ L'app calcola:
 Sotto, i candidati ancora liberi entro quel tetto, ordinati per convenienza. Chi ha un infortunio o una trattativa aperta scende in fondo: in diretta non c'è tempo per verificare.
 
 Il bottone **Come chiudo la rosa?** manda tutta la situazione a Claude, che controlla le ultime notizie e ti dice quali ruoli coprire per primi e su quale reparto non spendere.
+
+
+---
+
+## Riscrivere tutto dall'app
+
+Non serve più tornare in chat: la busta e i suggerimenti si rigenerano dentro la web app.
+
+### Riscrivi la busta (fase 1)
+
+Il pannello **Riscrivi la busta** ricompone tutti i 25 nomi da zero, con le notizie del giorno e solo sui giocatori ancora liberi. Puoi lasciare vuoto il campo o dare un'indicazione:
+
+- *Voglio un attaccante da almeno 40 crediti*
+- *Difesa tutta da modificatore*
+- *Nessun giocatore delle neopromosse*
+- *Massima prudenza, niente scommesse*
+
+Ci sono quattro scorciatoie da toccare, e puoi sommarle. La proposta arriva con la strategia, la tabella completa e il totale: se ti convince, **Usa questa busta** e sostituisce quella corrente. I presi e gli usciti restano al loro posto.
+
+### Come chiudo la rosa (fase 3)
+
+Stessa cosa in diretta, ma con i tetti invece delle offerte. Tiene conto dei crediti che ti restano davvero e degli slot ancora vuoti. **Metti in lista** evidenzia i nomi proposti tra i candidati, con la stella e il tetto già impostato sul pulsante Preso.
+
+I nomi che tornano dal modello vengono riagganciati al listone: se ne inventa uno che non esiste, viene scartato e te lo dice.
+
+
+---
+
+## Il Coach
+
+In fondo a ogni fase, e a un tocco dal pulsante rotondo in basso a destra.
+
+Non è un assistente generico: a ogni domanda gli viene rispedita la fotografia dell'asta — crediti in cassa, slot vuoti per reparto, tetti calcolati, chi è già tuo, chi è già andato ad altri. Quindi quando gli chiedi *"fino a quanto posso spingere sul prossimo attaccante?"* risponde con il numero giusto per te, non con un consiglio da manuale.
+
+Tiene il filo del discorso: puoi chiedere di seguito senza ripetere il contesto.
+
+Nel prompt di sistema è scritta la dottrina che deve seguire:
+
+- titolarità prima del talento
+- i bonus contano più della media voto, tranne in difesa dove vale il modificatore
+- i rigoristi valgono un premio, si pagano di più senza esitare
+- non pagare l'hype dei giovani e delle voci di mercato
+- meglio due buoni che un fenomeno e uno scarto
+- gli infortunati non sono occasioni
+- i crediti avanzati a fine asta sono crediti buttati
+
+E soprattutto le due matematiche, che non vanno mai confuse: **a buste chiuse** paghi la cifra che scrivi, quindi si sovraofferisce solo su due o tre nomi; **a chiamata** paghi uno più dell'ultimo rilancio, quindi non si dicono offerte ma si fissano tetti.
+
+Le domande pronte cambiano da sola a seconda della fase. In diretta diventano *"Chi prendo adesso e fino a quanto?"*, *"Su cosa non devo spendere?"*, *"Mi conviene aspettare o alzare subito?"*.
+
+La lente ⌕ accanto a ogni giocatore del listone gira la domanda al coach: cerca le ultime notizie e ti dice anche se conviene a te, con i crediti che hai.

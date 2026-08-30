@@ -343,3 +343,100 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16p
 }
 .elenco-persi .chips { margin-top: 8px; }
 .sotto.rosso { color: var(--rosso); }
+
+/* ============================================================
+   STEMMA COL PALLONE
+   ============================================================ */
+
+.pallone { flex-shrink: 0; filter: drop-shadow(0 3px 12px rgba(0, 0, 0, .5)); }
+
+.presidente { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+.presidente img {
+  width: 26px; height: 26px; border-radius: 50%;
+  object-fit: cover; object-position: 62% 26%;
+  border: 1.5px solid var(--oro);
+}
+.presidente span { color: var(--tenue); font-size: 12px; }
+
+/* ============================================================
+   STUDIO — riscrittura di busta e suggerimenti
+   ============================================================ */
+
+.pannello.studio { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
+.scorciatoie { margin: 10px 0 8px; }
+.scorciatoie .chip { cursor: pointer; }
+.scorciatoie .chip:hover { border-color: var(--oro); color: var(--oro); }
+
+.risultato { margin-top: 12px; }
+.tabella { margin: 10px 0; border-top: 1px solid var(--linea); }
+.riga-proposta {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 6px 2px; border-bottom: 1px solid var(--linea);
+}
+.ruolino {
+  width: 18px; flex-shrink: 0; text-align: center;
+  font-family: 'Barlow Condensed'; font-weight: 700; font-size: 12px;
+  color: var(--oro); border: 1px solid var(--linea); border-radius: 3px;
+}
+.riga-proposta .nome { flex: 1; font-size: 14px; }
+.perche { display: block; color: var(--tenue); font-size: 12px; margin-top: 1px; }
+.cifra {
+  font-family: 'IBM Plex Mono'; font-size: 16px; color: var(--oro-chiaro);
+  flex-shrink: 0;
+}
+.conti {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  font-family: 'IBM Plex Mono'; font-size: 14px;
+}
+.conti .oro { color: var(--oro-chiaro); }
+
+.riga-giocatore.mirino { background: rgba(212, 165, 55, .14); border-left: 2px solid var(--oro); }
+
+/* ============================================================
+   COACH — conversazione presente in ogni fase
+   ============================================================ */
+
+.pannello.coach {
+  background: linear-gradient(180deg, var(--pannello), var(--navy));
+  border-color: var(--oro);
+  scroll-margin-top: 90px;
+}
+.pannello.coach.aperto { box-shadow: 0 0 0 1px var(--oro), 0 6px 30px rgba(0, 0, 0, .5); }
+
+.conversazione {
+  max-height: 420px; overflow-y: auto;
+  margin: 10px 0; display: grid; gap: 10px;
+}
+.conversazione::-webkit-scrollbar { width: 6px; }
+.conversazione::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 3px; }
+
+.bolla { border-radius: 8px; padding: 9px 12px; max-width: 92%; }
+.bolla p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
+.bolla.user {
+  justify-self: end; background: var(--oro); color: var(--fondo);
+  border-bottom-right-radius: 2px; font-weight: 500;
+}
+.bolla.assistant {
+  justify-self: start; background: var(--fondo);
+  border: 1px solid var(--linea); border-bottom-left-radius: 2px;
+}
+.bolla.attesa { color: var(--oro); font-size: 14px; }
+.bolla .fonti { margin-top: 6px; }
+
+/* Pulsante flottante: il coach è sempre a un tocco di distanza */
+.bolla-coach {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40;
+  padding: 11px 18px; border-radius: 24px;
+  background: var(--oro); color: var(--fondo); border: none;
+  font-family: 'Barlow Condensed'; font-weight: 700;
+  letter-spacing: .12em; font-size: 14px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .55);
+}
+.bolla-coach:hover { background: var(--oro-chiaro); }
+
+@media (max-width: 560px) {
+  .bolla { max-width: 100%; }
+  .conversazione { max-height: 340px; }
+  .bolla-coach { right: 12px; bottom: 12px; padding: 10px 16px; }
+}

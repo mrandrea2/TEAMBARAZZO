@@ -189,3 +189,16 @@ export function analizzaElenco(testo, stato = {}) {
     })
     .filter(Boolean);
 }
+
+/** Ritrova un giocatore dal nome (e dal ruolo, se serve a sciogliere gli omonimi). */
+export function trovaGiocatore(nome, ruolo) {
+  const n = normalizza(nome);
+  if (!n) return null;
+  const perRuolo = ruolo ? DB.filter((p) => p.r === ruolo) : DB;
+  const cerca = (lista) =>
+    lista.find((p) => normalizza(p.n) === n) ||
+    lista.find((p) => normalizza(p.n).startsWith(n)) ||
+    lista.find((p) => normalizza(p.n).split(" ").includes(n)) ||
+    lista.find((p) => normalizza(p.n).includes(n));
+  return cerca(perRuolo) || cerca(DB) || null;
+}
