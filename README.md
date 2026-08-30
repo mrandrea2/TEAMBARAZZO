@@ -1,6 +1,6 @@
-# Busta chiusa
+# Team Barazzo — Busta chiusa
 
-Sala aste per il fantacalcio di Serie A 2026/27. Pensata per le aste a **buste chiuse** con **250 crediti**: scegli i giocatori, l'app calcola l'offerta, e quando ti soffiano un nome ti propone subito chi lo sostituisce.
+Gestionale d'asta del **Team Barazzo** per il fantacalcio di Serie A 2026/27. Pensata per le aste a **buste chiuse** con **250 crediti**: scegli i giocatori, l'app calcola l'offerta, e quando ti soffiano un nome ti propone subito chi lo sostituisce.
 
 Listone aggiornato al **29 agosto 2026**. Il mercato chiude il 1° settembre alle 20.
 
@@ -103,3 +103,47 @@ Cambi una riga, fai commit e Vercel ricostruisce da solo.
 Le quotazioni sono una lettura personale, non il listone ufficiale. Verifica sempre i ruoli assegnati dalla tua lega prima dell'asta: un esterno offensivo listato centrocampista vale molto più dello stesso giocatore listato attaccante.
 
 L'app parla di fantacalcio. Non dà e non deve dare indicazioni su scommesse con denaro reale.
+
+---
+
+## La busta proposta
+
+L'app si apre con 25 nomi già dentro e 245 crediti impegnati. Cinque restano da parte per gli eventuali secondi giri.
+
+| Reparto | Crediti | Nomi |
+|---|---|---|
+| Portieri | 19 | Meret 13 · Corvi 3 · Palmisani 3 |
+| Difensori | 36 | Molina 9 · Doekhi 7 · Vitík 5 · Idzes 3 · Bracaglia 3 · Mitaj 3 · Haps 3 · Fortini 3 |
+| Centrocampisti | 70 | Vlasic 15 · Rowe 13 · Frattesi 11 · Mandragora 7 · Gaetano 7 · Schmid 7 · Pobega 5 · Adzic 5 |
+| Attaccanti | 120 | Hojlund 37 · Gonçalo Ramos 31 · Kolo Muani 27 · Bowie 11 · Maldini 9 · Camarda 5 |
+
+Le tre offerte con la stella (Hojlund, Gonçalo Ramos, Vlasic) sono sovraofferte volute: in busta chiusa non si rilancia.
+
+Per rimettere tutto com'era dopo aver fatto modifiche: **Ricarica la proposta**, in alto nel pannello "Il piano".
+
+---
+
+## Le tre fasi
+
+L'app si usa in tre momenti diversi, con la barra in alto.
+
+### 1 · Le buste
+Il piano d'asta, i 25 nomi con le offerte e il listone completo per cambiarli. Qui si prepara tutto prima di consegnare.
+
+### 2 · Esito
+Finita la consegna, registri com'è andata: **Preso** (ti chiede quanto hai pagato) o **Perso**. Ogni volta che perdi un nome ti compare subito la scheda con tre sostituti dello stesso profilo, entro i crediti che ti restano davvero.
+
+Il bottone **Copia il riassunto per Claude** ti mette negli appunti lo stato completo dell'asta: incollalo in chat e ti si ragiona sopra insieme.
+
+### 3 · Diretta
+Per l'asta a chiamata sui giocatori rimasti. Qui la matematica cambia: non paghi la tua offerta ma uno più dell'ultimo rilancio, quindi i numeri non sono prezzi da dire, sono **tetti oltre i quali ti fermi**.
+
+L'app calcola:
+
+- **In cassa** — quanto ti resta davvero
+- **Max su un solo nome** — il residuo meno 1 credito tenuto da parte per ogni altro slot vuoto, così non arrivi in fondo con la rosa incompleta
+- **Tetti per slot** — i crediti spalmati sui posti liberi, reparto per reparto, dal più importante al meno. Un attaccante mancante pesa più di un terzo portiere, e il primo slot di ogni reparto prende la fetta più grande
+
+Sotto, i candidati ancora liberi entro quel tetto, ordinati per convenienza. Chi ha un infortunio o una trattativa aperta scende in fondo: in diretta non c'è tempo per verificare.
+
+Il bottone **Come chiudo la rosa?** manda tutta la situazione a Claude, che controlla le ultime notizie e ti dice quali ruoli coprire per primi e su quale reparto non spendere.

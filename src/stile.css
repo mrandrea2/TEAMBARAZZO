@@ -184,3 +184,162 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16p
   .bottoni { flex-direction: column; }
   .riga-giocatore { align-items: flex-start; }
 }
+
+/* ============================================================
+   TEAM BARAZZO — stemma e piano d'asta
+   ============================================================ */
+
+.stemma { display: flex; align-items: center; gap: 14px; }
+
+/* Lo scudetto: la foto dentro un anello dorato, tagliata a scudo */
+.scudo {
+  width: 76px; height: 86px; flex-shrink: 0;
+  position: relative;
+  background: linear-gradient(160deg, var(--oro-chiaro), var(--oro) 55%, #9c7820);
+  clip-path: polygon(50% 0%, 100% 12%, 100% 62%, 50% 100%, 0% 62%, 0% 12%);
+  display: grid; place-items: center;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .45);
+}
+.scudo img {
+  width: 68px; height: 78px;
+  object-fit: cover; object-position: 62% 26%;
+  clip-path: polygon(50% 0%, 100% 12%, 100% 62%, 50% 100%, 0% 62%, 0% 12%);
+}
+
+.testata h1 { margin: 2px 0 0; }
+.sottotitolo { color: var(--tenue); font-size: 12px; margin-top: 2px; }
+
+/* --- il piano --- */
+.pannello.piano { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
+.griglia-piano {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.griglia-piano p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--carta); }
+
+/* --- offerte decisive --- */
+.riga-busta.colpo { border-left: 2px solid var(--oro); padding-left: 6px; margin-left: -8px; }
+.stella { color: var(--oro); margin-right: 2px; }
+.riga-allerta { font-size: 13px; margin-top: 4px; }
+.riga-allerta span { color: var(--tenue); }
+
+@media (max-width: 560px) {
+  .scudo { width: 60px; height: 68px; }
+  .scudo img { width: 53px; height: 61px; }
+  .stemma { gap: 10px; }
+}
+
+/* ============================================================
+   LE TRE FASI: buste → esito → diretta
+   ============================================================ */
+
+.fasi {
+  max-width: 1100px; margin: 10px auto 0;
+  display: flex; gap: 6px;
+}
+.fase {
+  flex: 1; padding: 8px 6px; border-radius: 4px 4px 0 0;
+  border: 1px solid var(--linea); border-bottom: none;
+  background: transparent; color: var(--tenue);
+  font-family: 'Barlow Condensed'; font-weight: 600;
+  letter-spacing: .06em; font-size: 13px;
+}
+.fase.attiva { background: var(--oro); color: var(--fondo); border-color: var(--oro); }
+
+.toast {
+  background: var(--verde); color: #04240f;
+  padding: 7px 12px; border-radius: 4px;
+  font-size: 13px; font-weight: 600; text-align: center;
+}
+.spazio { margin-top: 12px; }
+
+/* --- esito buste --- */
+.blocco-esito { margin-top: 14px; }
+.riga-esito {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 6px; border-top: 1px solid var(--linea);
+}
+.riga-esito.preso { background: rgba(47, 164, 110, .12); border-left: 2px solid var(--verde); }
+.riga-esito.perso { background: rgba(196, 69, 60, .08); border-left: 2px solid var(--rosso); opacity: .65; }
+.riga-esito .nome { flex: 1; min-width: 140px; font-size: 14px; }
+.scelta { display: flex; gap: 6px; align-items: center; }
+.pagato {
+  margin-left: 6px; font-family: 'IBM Plex Mono'; font-size: 12px;
+  color: var(--verde);
+}
+
+/* --- conferma prezzo --- */
+.conferma { display: inline-flex; gap: 4px; align-items: center; }
+.conferma input {
+  width: 56px; padding: 4px; text-align: right; border-radius: 4px;
+  background: var(--fondo); border: 1px solid var(--oro); color: var(--oro-chiaro);
+  font-family: 'IBM Plex Mono'; font-size: 13px;
+}
+
+/* --- cassa in diretta --- */
+.pannello.cassa { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
+.numeroni {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--linea);
+}
+.grosso { font-family: 'IBM Plex Mono'; font-size: 32px; line-height: 1.1; font-weight: 600; }
+.grosso.oro { color: var(--oro-chiaro); }
+.completa { color: var(--verde); font-size: 15px; }
+
+.griglia-quote {
+  display: grid; gap: 12px; margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.quota { border: 1px solid var(--linea); border-radius: 4px; padding: 8px; }
+.slotini { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 2px; }
+.slotino {
+  min-width: 32px; text-align: center; padding: 3px 6px; border-radius: 3px;
+  background: var(--fondo); border: 1px solid var(--oro);
+  color: var(--oro-chiaro); font-family: 'IBM Plex Mono'; font-size: 14px;
+}
+.slotino:first-child { background: var(--oro); color: var(--fondo); }
+
+.riga-giocatore.primo { background: rgba(212, 165, 55, .1); }
+.azioni-alt { display: flex; gap: 6px; margin-top: 8px; }
+
+@media (max-width: 560px) {
+  .fase { font-size: 11px; letter-spacing: .02em; }
+  .numeroni { gap: 16px; }
+  .grosso { font-size: 26px; }
+  .riga-esito { gap: 6px; }
+}
+
+/* ============================================================
+   CHI È USCITO DAL LISTONE
+   ============================================================ */
+
+.pannello.usciti { border-color: var(--linea); }
+.area-usciti {
+  width: 100%; margin-top: 8px; padding: 9px; border-radius: 4px; resize: vertical;
+  background: var(--fondo); border: 1px solid var(--linea); color: var(--carta);
+  font-family: 'Barlow'; font-size: 14px; line-height: 1.4;
+}
+.area-usciti:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+
+.anteprima { margin-top: 10px; display: grid; gap: 10px; }
+.blocco-ant { display: grid; gap: 7px; justify-items: start; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  padding: 3px 9px; border-radius: 12px; font-size: 13px;
+  background: transparent; border: 1px solid var(--linea); color: var(--carta);
+}
+.chip em { font-style: normal; color: var(--tenue); font-size: 11px; }
+.chip.ok { border-color: var(--rosso); color: var(--rosso); }
+.chip.ok em { color: var(--rosso); opacity: .7; }
+.chip.scegli { border-color: var(--arancio); color: var(--arancio); }
+.chip.scegli em { color: var(--arancio); opacity: .7; }
+.chip span { color: var(--tenue); font-size: 11px; }
+
+.elenco-persi { margin-top: 12px; }
+.elenco-persi summary {
+  cursor: pointer; color: var(--tenue); font-size: 13px;
+  font-family: 'Barlow Condensed'; letter-spacing: .08em;
+}
+.elenco-persi .chips { margin-top: 8px; }
+.sotto.rosso { color: var(--rosso); }

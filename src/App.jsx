@@ -1,125 +1,177 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { DB, ROLES, AGGR, BUDGET, AGGIORNATO_AL } from "./listone.js";
+import { DB, ROLES, AGGR, BUDGET, AGGIORNATO_AL, PROPOSTA, COLPI, SQUADRA } from "./listone.js";
+import { dispari, chiave, cassa, pianoDiretta, candidati, alternative, riassunto, analizzaElenco } from "./motore.js";
 
-const CHIAVE_SALVATAGGIO = "busta-chiusa-v1";
+const CHIAVE_SALVATAGGIO = "team-barazzo-v2";
 
-/* Le buste si vincono con numeri dispari: evita i pareggi */
-const dispari = (x) => {
-  const r = Math.max(1, Math.round(x));
-  return r % 2 === 0 ? r + 1 : r;
-};
+/* stato[id]: "busta" (offerta pronta) · "preso" (mio) · "perso" (andato ad altri) */
 
-/* Motore Piano B: chi prendo se lo perdo */
-function alternative(perso, stato, creditiLiberi, limite = 3) {
-  return DB.filter(
-    (p) => p.r === perso.r && p.id !== perso.id && !stato[p.id] && !p.tags.includes("escluso")
-  )
-    .map((p) => {
-      const affinita = p.tags.filter((t) => perso.tags.includes(t)).length;
-      const scarto = Math.abs(p.q - perso.q) / Math.max(perso.q, 1);
-      const fuoriBudget = p.q <= creditiLiberi ? 0 : -6;
-      const rischio = p.al ? -1.5 : 0;
-      return { p, punteggio: affinita * 3 + p.v * 2 - scarto * 2.5 + fuoriBudget + rischio };
-    })
-    .sort((a, b) => b.punteggio - a.punteggio)
-    .slice(0, limite)
-    .map((x) => x.p);
+function caricaProposta() {
+  const stato = {};
+  const offerte = {};
+  DB.forEach((p) => {
+    const k = chiave(p);
+    if (PROPOSTA[k] != null) {
+      stato[p.id] = "busta";
+      offerte[p.id] = PROPOSTA[k];
+    }
+  });
+  return { stato, offerte, prezzi: {} };
 }
 
 export default function App() {
   const salvato = (() => {
     try {
-      return JSON.parse(localStorage.getItem(CHIAVE_SALVATAGGIO)) || {};
+      return JSON.parse(localStorage.getItem(CHIAVE_SALVATAGGIO));
     } catch {
-      return {};
+      return null;
     }
   })();
+  const iniziale = salvato || caricaProposta();
 
-  const [stato, setStato] = useState(salvato.stato || {});
-  const [offerte, setOfferte] = useState(salvato.offerte || {});
-  const [aggr, setAggr] = useState(salvato.aggr || "equilibrato");
+  const [stato, setStato] = useState(iniziale.stato || {});
+  const [offerte, setOfferte] = useState(iniziale.offerte || {});
+  const [prezzi, setPrezzi] = useState(iniziale.prezzi || {});
+  const [aggr, setAggr] = useState(iniziale.aggr || "equilibrato");
+  const [fase, setFase] = useState("buste");
   const [ruolo, setRuolo] = useState("A");
   const [cerca, setCerca] = useState("");
   const [soloAllerte, setSoloAllerte] = useState(false);
   const [lampo, setLampo] = useState(null);
   const [ia, setIa] = useState({ caricamento: false, testo: "", titolo: "", fonti: [] });
   const [domanda, setDomanda] = useState("");
+  const [copiato, setCopiato] = useState("");
+  const [usciti, setUsciti] = useState("");
   const rifIa = useRef(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(CHIAVE_SALVATAGGIO, JSON.stringify({ stato, offerte, aggr }));
+      localStorage.setItem(CHIAVE_SALVATAGGIO, JSON.stringify({ stato, offerte, prezzi, aggr }));
     } catch {
-      /* spazio esaurito o modalità privata: si continua senza salvare */
+      /* modalità privata o spazio esaurito */
     }
-  }, [stato, offerte, aggr]);
+  }, [stato, offerte, prezzi, aggr]);
 
   const consigliata = (p) => dispari(p.q * AGGR[aggr].m);
+  const offertaDi = (p) => offerte[p.id] ?? consigliata(p);
 
-  const inBusta = DB.filter((p) => stato[p.id] === "target" || stato[p.id] === "won");
-  const persi = DB.filter((p) => stato[p.id] === "lost");
-  const impegnati = inBusta.reduce((s, p) => s + (offerte[p.id] ?? consigliata(p)), 0);
-  const vinti = DB.filter((p) => stato[p.id] === "won").reduce((s, p) => s + (offerte[p.id] ?? consigliata(p)), 0);
-  const liberi = BUDGET - impegnati;
-  const daControllare = inBusta.filter((p) => p.al);
+  const inBusta = DB.filter((p) => stato[p.id] === "busta");
+  const presi = DB.filter((p) => stato[p.id] === "preso");
+  const persi = DB.filter((p) => stato[p.id] === "perso");
+  const c = useMemo(() => cassa(stato, prezzi), [stato, prezzi]);
+  const piano = useMemo(() => pianoDiretta(stato, prezzi), [stato, prezzi]);
+  const impegnatoInBuste = inBusta.reduce((s, p) => s + offertaDi(p), 0);
+  const daControllare = [...inBusta].filter((p) => p.al);
 
-  function segna(p, s) {
-    setStato((prec) => {
-      const succ = { ...prec };
-      if (succ[p.id] === s) delete succ[p.id];
-      else succ[p.id] = s;
-      return succ;
+  /* ---------- azioni ---------- */
+
+  function metti(p) {
+    setStato((s) => {
+      const n = { ...s };
+      if (n[p.id] === "busta") delete n[p.id];
+      else n[p.id] = "busta";
+      return n;
     });
-    if (s === "target" && offerte[p.id] == null) {
-      setOfferte((o) => ({ ...o, [p.id]: consigliata(p) }));
-    }
-    if (s === "lost") {
-      setLampo({ perso: p, alt: alternative(p, { ...stato, [p.id]: "lost" }, Math.max(liberi, p.q)) });
+    if (offerte[p.id] == null) setOfferte((o) => ({ ...o, [p.id]: consigliata(p) }));
+  }
+
+  /** Aggiudicato: registra il prezzo davvero pagato. */
+  function aggiudica(p, prezzo) {
+    const val = Number(prezzo);
+    if (!Number.isFinite(val) || val < 1) return;
+    setStato((s) => ({ ...s, [p.id]: "preso" }));
+    setPrezzi((q) => ({ ...q, [p.id]: val }));
+    setLampo(null);
+  }
+
+  /** Andato a un altro: propone subito chi lo sostituisce. */
+  function scarta(p, proponiAlternative = true) {
+    setStato((s) => ({ ...s, [p.id]: "perso" }));
+    if (proponiAlternative) {
+      setLampo({ perso: p, alt: alternative(p, { ...stato, [p.id]: "perso" }, c.tettoAssoluto) });
     }
   }
 
-  function promuovi(alt) {
-    setStato((prec) => ({ ...prec, [alt.id]: "target" }));
-    setOfferte((o) => ({ ...o, [alt.id]: consigliata(alt) }));
+  function annulla(p) {
+    setStato((s) => {
+      const n = { ...s };
+      delete n[p.id];
+      return n;
+    });
+    setPrezzi((q) => {
+      const n = { ...q };
+      delete n[p.id];
+      return n;
+    });
+  }
+
+  function ripristina() {
+    if (!confirm("Ricarico la busta consigliata? Gli esiti già registrati vanno persi.")) return;
+    const p = caricaProposta();
+    setStato(p.stato);
+    setOfferte(p.offerte);
+    setPrezzi({});
     setLampo(null);
   }
 
   function svuota() {
-    if (!confirm("Cancello tutta la busta e ricomincio?")) return;
+    if (!confirm("Cancello tutto e parto da zero?")) return;
     setStato({});
     setOfferte({});
+    setPrezzi({});
     setLampo(null);
   }
 
-  const elenco = useMemo(() => {
-    const s = cerca.trim().toLowerCase();
-    return DB.filter((p) => p.r === ruolo)
-      .filter((p) => !soloAllerte || p.al)
-      .filter(
-        (p) =>
-          !s ||
-          p.n.toLowerCase().includes(s) ||
-          p.t.toLowerCase().includes(s) ||
-          p.tags.join(" ").includes(s)
-      )
-      .sort((a, b) => b.q - a.q);
-  }, [ruolo, cerca, soloAllerte]);
+  /** Segna come andati ad altri tutti i nomi riconosciuti senza ambiguita. */
+  function segnaUsciti() {
+    const righe = analizzaElenco(usciti, stato);
+    const sicuri = righe.filter((r) => r.trovati.length === 1 && !r.gia).map((r) => r.trovati[0]);
+    if (!sicuri.length) return;
+    setStato((s) => {
+      const n = { ...s };
+      sicuri.forEach((p) => { n[p.id] = "perso"; });
+      return n;
+    });
+    // Nel testo restano solo le righe non risolte, da sistemare a mano
+    const restano = righe.filter((r) => r.trovati.length !== 1 || r.gia).map((r) => r.riga);
+    setUsciti(restano.join(", "));
+  }
+
+  function fuori(p) {
+    setStato((s) => ({ ...s, [p.id]: "perso" }));
+  }
+
+  function copia(testo, etichetta) {
+    navigator.clipboard?.writeText(testo);
+    setCopiato(etichetta);
+    setTimeout(() => setCopiato(""), 2000);
+  }
+
+  function copiaOfferte() {
+    const t = ROLES.map((R) => {
+      const g = inBusta.filter((p) => p.r === R.k);
+      if (!g.length) return null;
+      return `${R.label.toUpperCase()}\n` + g.map((p) => `${p.n} (${p.t}) — ${offertaDi(p)}`).join("\n");
+    })
+      .filter(Boolean)
+      .join("\n\n");
+    copia(`${SQUADRA.toUpperCase()} — OFFERTE\nTotale ${impegnatoInBuste}/${BUDGET}\n\n${t}`, "offerte");
+  }
+
+  /* ---------- assistente ---------- */
 
   async function chiedi(prompt, titolo) {
     setIa({ caricamento: true, testo: "", titolo, fonti: [] });
     setTimeout(() => rifIa.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
     try {
-      const risposta = await fetch("/api/claude", {
+      const r = await fetch("/api/claude", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
-      const dati = await risposta.json();
-      if (!risposta.ok) {
-        setIa({ caricamento: false, testo: dati.error || "Richiesta non riuscita.", titolo, fonti: [] });
-        return;
-      }
-      setIa({ caricamento: false, testo: dati.text, titolo, fonti: dati.fonti || [] });
+      const d = await r.json();
+      if (!r.ok) return setIa({ caricamento: false, testo: d.error || "Richiesta non riuscita.", titolo, fonti: [] });
+      setIa({ caricamento: false, testo: d.text, titolo, fonti: d.fonti || [] });
     } catch {
       setIa({ caricamento: false, testo: "Non c'è connessione con il server. Riprova.", titolo, fonti: [] });
     }
@@ -134,18 +186,21 @@ export default function App() {
     );
   }
 
-  function revisione() {
-    const rosa =
-      inBusta.map((p) => `${p.n} (${p.t}, ${p.r}) offerta ${offerte[p.id] ?? consigliata(p)}`).join("; ") ||
-      "nessuno";
+  function consiglioDiretta() {
+    const rosa = presi.map((p) => `${p.n} (${p.t}, ${p.r}) pagato ${prezzi[p.id]}`).join("; ") || "nessuno";
+    const vuoti = ROLES.filter((R) => c.mancanti[R.k] > 0)
+      .map((R) => `${c.mancanti[R.k]} ${R.label.toLowerCase()}`)
+      .join(", ");
     chiedi(
-      `Asta a buste chiuse, 250 crediti, rosa di 3 portieri, 8 difensori, 8 centrocampisti, 6 attaccanti.\n` +
-        `La mia busta: ${rosa}.\nGiocatori già persi: ${persi.map((p) => p.n).join(", ") || "nessuno"}.\n` +
-        `Crediti liberi: ${liberi}.\n\n` +
-        `Controlla le ultime notizie e dimmi: 1) quali miei nomi hanno un problema aperto; ` +
-        `2) quali reparti sono scoperti rispetto al budget; 3) tre nomi su cui spostare crediti, con l'offerta consigliata. ` +
-        `Massimo 12 righe.`,
-      "Revisione della busta"
+      `Sono in un'asta di fantacalcio Serie A 2026/27. La prima fase a buste chiuse è finita, ora si va all'asta a chiamata (si paga uno più dell'ultimo rilancio).\n` +
+        `Squadra: Team Barazzo. Budget totale ${BUDGET}.\n` +
+        `Già presi: ${rosa}.\nSpesi ${c.spesi}, mi restano ${c.residuo} crediti.\n` +
+        `Mi mancano: ${vuoti || "nessuno"}.\n` +
+        `Giocatori già andati ad altri: ${persi.map((p) => p.n).join(", ") || "nessuno"}.\n\n` +
+        `Controlla le ultime notizie e dimmi come spendere i crediti rimasti: quali ruoli coprire per primi, ` +
+        `quattro nomi concreti ancora disponibili con il prezzo massimo a cui arrivare, e su quale reparto NON spendere. ` +
+        `Massimo 12 righe, diretto.`,
+      "Come chiudere la rosa"
     );
   }
 
@@ -155,52 +210,58 @@ export default function App() {
     setDomanda("");
   }
 
-  function copiaOfferte() {
-    const testo = ROLES.map((R) => {
-      const g = inBusta.filter((p) => p.r === R.k);
-      if (!g.length) return null;
-      return (
-        `${R.label.toUpperCase()}\n` +
-        g.map((p) => `${p.n} (${p.t}) — ${offerte[p.id] ?? consigliata(p)}`).join("\n")
-      );
-    })
-      .filter(Boolean)
-      .join("\n\n");
-    navigator.clipboard?.writeText(`OFFERTE — totale ${impegnati}/${BUDGET}\n\n${testo}`);
-  }
+  /* ---------- listone filtrato ---------- */
+  const elenco = useMemo(() => {
+    const s = cerca.trim().toLowerCase();
+    return DB.filter((p) => p.r === ruolo)
+      .filter((p) => !soloAllerte || p.al)
+      .filter(
+        (p) => !s || p.n.toLowerCase().includes(s) || p.t.toLowerCase().includes(s) || p.tags.join(" ").includes(s)
+      )
+      .sort((a, b) => b.q - a.q);
+  }, [ruolo, cerca, soloAllerte]);
 
   const meta = ROLES.find((r) => r.k === ruolo);
-  const inRuolo = inBusta.filter((p) => p.r === ruolo);
-  const spesaRuolo = inRuolo.reduce((s, p) => s + (offerte[p.id] ?? consigliata(p)), 0);
+  const repartoPiano = piano.reparti.find((r) => r.ruolo === ruolo);
+  const tettoRuolo = repartoPiano ? repartoPiano.slot[0] : c.tettoAssoluto;
 
   return (
     <div className="app">
       <header className="testata">
         <div className="testata-interno">
-          <div>
-            <div className="occhiello">SALA ASTE · SERIE A 2026/27 · DATI AL {AGGIORNATO_AL.toUpperCase()}</div>
-            <h1>Busta chiusa</h1>
+          <div className="stemma">
+            <div className="scudo">
+              <img src="/barazzo.jpeg" alt="Il presidente del Team Barazzo" />
+            </div>
+            <div>
+              <div className="occhiello">PRESIDENTE · ALLENATORE · CAPO SCOUTING</div>
+              <h1>{SQUADRA}</h1>
+              <div className="sottotitolo">Serie A 2026/27 · {BUDGET} crediti</div>
+            </div>
           </div>
           <div className="contatori">
-            <Contatore etichetta="impegnati" valore={impegnati} />
-            <Contatore etichetta="liberi" valore={liberi} tono={liberi < 0 ? "rosso" : "oro"} grande />
-            <Contatore etichetta="vinti" valore={vinti} tono="verde" />
+            <Contatore etichetta="spesi" valore={c.spesi} />
+            <Contatore etichetta="in cassa" valore={c.residuo} tono={c.residuo < c.slotVuoti ? "rosso" : "oro"} grande />
+            <Contatore etichetta="slot vuoti" valore={c.slotVuoti} tono="verde" />
           </div>
         </div>
+        <nav className="fasi">
+          {[
+            ["buste", "1 · Le buste"],
+            ["esito", "2 · Esito"],
+            ["diretta", "3 · Diretta"],
+          ].map(([k, l]) => (
+            <button key={k} onClick={() => setFase(k)} className={"fase" + (fase === k ? " attiva" : "")}>
+              {l}
+            </button>
+          ))}
+        </nav>
       </header>
 
       <main>
-        <section className="pannello riga-controlli">
-          <span className="etichetta">QUANTO RILANCI</span>
-          {Object.entries(AGGR).map(([k, a]) => (
-            <button key={k} onClick={() => setAggr(k)} className={"pillola" + (aggr === k ? " attiva" : "")}>
-              {a.label}
-            </button>
-          ))}
-          <span className="spiega">{AGGR[aggr].desc}</span>
-        </section>
+        {copiato && <div className="toast">Copiato: {copiato}</div>}
 
-        {daControllare.length > 0 && (
+        {daControllare.length > 0 && fase !== "diretta" && (
           <section className="pannello allerta">
             <div className="etichetta arancio">DA CONTROLLARE PRIMA DI CONSEGNARE</div>
             {daControllare.map((p) => (
@@ -214,88 +275,344 @@ export default function App() {
         {lampo && (
           <section className="pannello perso comparsa">
             <div className="riga-perso">
-              <span className="etichetta rosso">PERSO</span>
+              <span className="etichetta rosso">ANDATO A UN ALTRO</span>
               <strong className="barrato">{lampo.perso.n}</strong>
-              <span className="spiega">
-                {lampo.perso.q} crediti tornano liberi. Chi copre lo stesso profilo:
-              </span>
+              <span className="spiega">Chi copre lo stesso profilo, entro i {c.tettoAssoluto} crediti che hai:</span>
               <button className="chiudi" onClick={() => setLampo(null)} aria-label="Chiudi">✕</button>
             </div>
             <div className="griglia-alt">
               {lampo.alt.map((a, i) => (
-                <button key={a.id} onClick={() => promuovi(a)} className={"scheda-alt" + (i === 0 ? " prima" : "")}>
+                <div key={a.id} className={"scheda-alt" + (i === 0 ? " prima" : "")}>
                   <div className="scheda-alt-testa">
                     <strong>{a.n}</strong>
                     <span className="prezzo">{consigliata(a)}</span>
                   </div>
                   <div className="sotto">{a.t} · {a.tags.slice(0, 2).join(" · ")}</div>
                   {a.note && <div className="nota">{a.note}</div>}
-                </button>
+                  <div className="azioni-alt">
+                    <button className="bordo" onClick={() => { metti(a); setLampo(null); }}>In busta</button>
+                    <Aggiudica p={a} suggerito={consigliata(a)} onOk={aggiudica} />
+                  </div>
+                </div>
               ))}
             </div>
           </section>
         )}
 
-        <section className="pannello">
-          <div className="pannello-testa">
-            <h2>La mia busta</h2>
-            <div className="azioni">
-              <button className="bordo" onClick={copiaOfferte}>Copia le offerte</button>
-              <button className="bordo tenue" onClick={svuota}>Ricomincia</button>
-            </div>
-          </div>
+        {/* ================= FASE 1 — LE BUSTE ================= */}
+        {fase === "buste" && (
+          <>
+            <section className="pannello piano">
+              <div className="pannello-testa">
+                <h2>Il piano</h2>
+                <button className="bordo tenue" onClick={ripristina}>Ricarica la proposta</button>
+              </div>
+              <div className="griglia-piano">
+                <div>
+                  <div className="etichetta oro">TRE OFFERTE DECISIVE</div>
+                  <p>Hojlund, Gonçalo Ramos e Vlasic vanno sovraofferti apposta: in busta chiusa non esistono rilanci.</p>
+                </div>
+                <div>
+                  <div className="etichetta oro">UNA RINUNCIA VOLUTA</div>
+                  <p>Niente nomi da 45. Uno solo si porta via un quinto del budget e lascia mezza rosa da riempire con gli scarti.</p>
+                </div>
+                <div>
+                  <div className="etichetta oro">L'OSSATURA</div>
+                  <p>Sedici titolari certi tra i 3 e i 15 crediti. È qui che si vince, non sul colpo da copertina.</p>
+                </div>
+                <div>
+                  <div className="etichetta oro">ZERO INFORTUNATI</div>
+                  <p>Chi prende Yildiz, Koné, Zaniolo o Pessina gioca in dieci per due mesi.</p>
+                </div>
+              </div>
+            </section>
 
-          {inBusta.length === 0 ? (
-            <p className="vuoto">Nessun nome in busta. Scegli i giocatori dal listone e l'offerta si calcola da sola.</p>
-          ) : (
-            <div className="griglia-reparti">
-              {ROLES.map((R) => {
-                const g = inBusta.filter((p) => p.r === R.k);
-                const sp = g.reduce((s, p) => s + (offerte[p.id] ?? consigliata(p)), 0);
-                return (
-                  <div key={R.k}>
-                    <div className="reparto-testa">
-                      <span className="etichetta oro">{R.label.toUpperCase()} {g.length}/{R.slots}</span>
-                      <span className={"mono" + (sp > R.budget ? " rosso" : "")}>{sp}/{R.budget}</span>
-                    </div>
-                    <div className="barra"><div style={{ width: `${Math.min(100, (sp / R.budget) * 100)}%` }} className={sp > R.budget ? "riempimento sopra" : "riempimento"} /></div>
-                    {g.map((p) => (
-                      <div key={p.id} className="riga-busta">
-                        <button
-                          onClick={() => segna(p, "won")}
-                          title="Segna come vinto"
-                          className={"spunta" + (stato[p.id] === "won" ? " presa" : "")}
-                        />
-                        <span className="nome">
-                          {p.al && <span className="bang">!</span>} {p.n} <span className="squadra">{p.t}</span>
+            <section className="pannello riga-controlli">
+              <span className="etichetta">QUANTO RILANCI</span>
+              {Object.entries(AGGR).map(([k, a]) => (
+                <button key={k} onClick={() => setAggr(k)} className={"pillola" + (aggr === k ? " attiva" : "")}>
+                  {a.label}
+                </button>
+              ))}
+              <span className="spiega">{AGGR[aggr].desc}</span>
+            </section>
+
+            <section className="pannello">
+              <div className="pannello-testa">
+                <h2>La busta del Barazzo</h2>
+                <div className="azioni">
+                  <span className="mono">{impegnatoInBuste}/{BUDGET}</span>
+                  <button className="bordo" onClick={copiaOfferte}>Copia le offerte</button>
+                  <button className="bordo tenue" onClick={svuota}>Svuota</button>
+                </div>
+              </div>
+              {inBusta.length === 0 ? (
+                <p className="vuoto">Busta vuota. Premi “Ricarica la proposta” per rimettere i 25 nomi consigliati.</p>
+              ) : (
+                <div className="griglia-reparti">
+                  {ROLES.map((R) => {
+                    const g = inBusta.filter((p) => p.r === R.k);
+                    const sp = g.reduce((s, p) => s + offertaDi(p), 0);
+                    return (
+                      <div key={R.k}>
+                        <div className="reparto-testa">
+                          <span className="etichetta oro">{R.label.toUpperCase()} {g.length}/{R.slots}</span>
+                          <span className={"mono" + (sp > R.budget ? " rosso" : "")}>{sp}/{R.budget}</span>
+                        </div>
+                        <div className="barra">
+                          <div style={{ width: `${Math.min(100, (sp / R.budget) * 100)}%` }} className={sp > R.budget ? "riempimento sopra" : "riempimento"} />
+                        </div>
+                        {g.map((p) => (
+                          <div key={p.id} className={"riga-busta" + (COLPI.includes(chiave(p)) ? " colpo" : "")}>
+                            <span className="nome">
+                              {COLPI.includes(chiave(p)) && <span className="stella">★</span>}
+                              {p.al && <span className="bang">!</span>} {p.n} <span className="squadra">{p.t}</span>
+                            </span>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              value={offertaDi(p)}
+                              onChange={(e) => setOfferte((o) => ({ ...o, [p.id]: Number(e.target.value) }))}
+                            />
+                            <button onClick={() => metti(p)} className="ics" title="Togli dalla busta">✕</button>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+        {/* ================= FASE 2 — ESITO DELLE BUSTE ================= */}
+        {fase === "esito" && (
+          <section className="pannello">
+            <div className="pannello-testa">
+              <h2>Esito delle buste</h2>
+              <span className="mono">{presi.length + persi.length} di {inBusta.length + presi.length + persi.length} registrati</span>
+            </div>
+            <p className="spiega spazio">
+              Due tap per giocatore. Se lo hai preso ti chiede quanto hai pagato, perché in busta chiusa
+              paghi la tua offerta ma qualche lega arrotonda. Se lo hai perso, ti propongo subito il sostituto.
+            </p>
+
+            {inBusta.length === 0 && presi.length === 0 && persi.length === 0 && (
+              <p className="vuoto">Non c'è nessuna busta da registrare. Torna alla fase 1.</p>
+            )}
+
+            {ROLES.map((R) => {
+              const g = DB.filter((p) => ["busta", "preso", "perso"].includes(stato[p.id]) && p.r === R.k);
+              if (!g.length) return null;
+              return (
+                <div key={R.k} className="blocco-esito">
+                  <div className="etichetta oro">{R.label.toUpperCase()}</div>
+                  {g.map((p) => (
+                    <div key={p.id} className={"riga-esito " + (stato[p.id] || "")}>
+                      <span className="nome">
+                        {p.n} <span className="squadra">{p.t}</span>
+                        {stato[p.id] === "preso" && <span className="pagato">pagato {prezzi[p.id]}</span>}
+                      </span>
+                      {stato[p.id] === "busta" ? (
+                        <span className="scelta">
+                          <Aggiudica p={p} suggerito={offertaDi(p)} onOk={aggiudica} etichetta="Preso" />
+                          <button className="bordo rosso" onClick={() => scarta(p)}>Perso</button>
                         </span>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          value={offerte[p.id] ?? consigliata(p)}
-                          onChange={(e) => setOfferte((o) => ({ ...o, [p.id]: Number(e.target.value) }))}
-                        />
-                        <button onClick={() => segna(p, "lost")} title="L'ha preso un altro" className="ics">✕</button>
+                      ) : (
+                        <button className="bordo tenue" onClick={() => annulla(p)}>Annulla</button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+
+            <div className="azioni spazio">
+              <button className="bordo" onClick={() => copia(riassunto(stato, prezzi, offerte), "riassunto")}>
+                Copia il riassunto per Claude
+              </button>
+              <button className="pieno" onClick={() => setFase("diretta")}>Vai alla diretta →</button>
+            </div>
+          </section>
+        )}
+
+        {/* ================= FASE 3 — ASTA IN DIRETTA ================= */}
+        {fase === "diretta" && (
+          <>
+            <section className="pannello cassa">
+              <div className="pannello-testa">
+                <h2>Cassa</h2>
+                <button className="pieno" onClick={consiglioDiretta}>Come chiudo la rosa?</button>
+              </div>
+              {c.slotVuoti === 0 ? (
+                <p className="completa">Rosa completa: {presi.length} giocatori, {c.spesi} crediti spesi. Buona stagione.</p>
+              ) : (
+                <>
+                  <div className="numeroni">
+                    <div>
+                      <div className="etichetta">IN CASSA</div>
+                      <div className="grosso oro">{c.residuo}</div>
+                    </div>
+                    <div>
+                      <div className="etichetta">SLOT VUOTI</div>
+                      <div className="grosso">{c.slotVuoti}</div>
+                    </div>
+                    <div>
+                      <div className="etichetta">MAX SU UN SOLO NOME</div>
+                      <div className="grosso">{c.tettoAssoluto}</div>
+                    </div>
+                  </div>
+                  <p className="spiega">
+                    Il massimo tiene 1 credito da parte per ogni altro slot: se lo superi arrivi in fondo
+                    con la rosa incompleta. In diretta si paga uno più dell'ultimo rilancio, quindi questi
+                    non sono prezzi da dire, sono tetti oltre i quali ti fermi.
+                  </p>
+
+                  <div className="griglia-quote">
+                    {piano.reparti.map((r) => (
+                      <div key={r.ruolo} className="quota">
+                        <div className="etichetta oro">{r.label.toUpperCase()} · {r.vuoti} da prendere</div>
+                        <div className="slotini">
+                          {r.slot.map((s, i) => (
+                            <span key={i} className="slotino">{s}</span>
+                          ))}
+                        </div>
+                        <div className="sotto">tetto per slot, dal più importante al meno</div>
                       </div>
                     ))}
                   </div>
-                );
-              })}
-            </div>
+                </>
+              )}
+            </section>
+
+            {c.slotVuoti > 0 && (
+              <section className="pannello">
+                <div className="filtri">
+                  {ROLES.filter((R) => c.mancanti[R.k] > 0).map((R) => (
+                    <button key={R.k} onClick={() => setRuolo(R.k)} className={"pillola" + (ruolo === R.k ? " attiva" : "")}>
+                      {R.label} · {c.mancanti[R.k]}
+                    </button>
+                  ))}
+                </div>
+                <div className="sommario">
+                  <span>Candidati entro {tettoRuolo} crediti</span>
+                  <span>già andati: {persi.length}</span>
+                </div>
+                <div className="listone">
+                  {candidati(ruolo, stato, tettoRuolo).map((p, i) => (
+                    <div key={p.id} className={"riga-giocatore" + (i === 0 ? " primo" : "")}>
+                      <div className="dati">
+                        <div className="intestazione">
+                          {i === 0 && <span className="stella">★</span>}
+                          <strong>{p.n}</strong>
+                          <span className="squadra">{p.t}</span>
+                          {p.tags.slice(0, 2).map((t) => (
+                            <span key={t} className="tag">{t.toUpperCase()}</span>
+                          ))}
+                        </div>
+                        {p.note && <div className="nota">{p.note}</div>}
+                        {p.al && <div className="nota arancio">! {p.al}</div>}
+                      </div>
+                      <div className="prezzi">
+                        <div className="prezzo">{Math.min(consigliata(p), tettoRuolo)}</div>
+                        <div className="listino">non oltre</div>
+                      </div>
+                      <div className="bottoni">
+                        <Aggiudica p={p} suggerito={Math.min(consigliata(p), tettoRuolo)} onOk={aggiudica} etichetta="Preso" />
+                        <button className="bordo rosso" onClick={() => scarta(p, false)}>Va a un altro</button>
+                        <button className="bordo tenue" onClick={() => notizieSu(p)} title="Ultime notizie">⌕</button>
+                      </div>
+                    </div>
+                  ))}
+                  {candidati(ruolo, stato, tettoRuolo).length === 0 && (
+                    <p className="vuoto">Nessun candidato entro {tettoRuolo} crediti. Alza il tetto liberando slot altrove.</p>
+                  )}
+                </div>
+              </section>
+            )}
+
+            <section className="pannello">
+              <div className="pannello-testa">
+                <h2>Rosa</h2>
+                <button className="bordo tenue" onClick={() => copia(riassunto(stato, prezzi, offerte), "riassunto")}>
+                  Copia per Claude
+                </button>
+              </div>
+              {presi.length === 0 ? (
+                <p className="vuoto">Ancora nessun giocatore aggiudicato.</p>
+              ) : (
+                <div className="griglia-reparti">
+                  {ROLES.map((R) => {
+                    const g = presi.filter((p) => p.r === R.k);
+                    const sp = g.reduce((s, p) => s + (prezzi[p.id] ?? 0), 0);
+                    return (
+                      <div key={R.k}>
+                        <div className="reparto-testa">
+                          <span className="etichetta oro">{R.label.toUpperCase()} {g.length}/{R.slots}</span>
+                          <span className="mono">{sp}</span>
+                        </div>
+                        {g.map((p) => (
+                          <div key={p.id} className="riga-busta">
+                            <span className="nome">{p.n} <span className="squadra">{p.t}</span></span>
+                            <span className="mono">{prezzi[p.id]}</span>
+                            <button className="ics" onClick={() => annulla(p)} title="Annulla">✕</button>
+                          </div>
+                        ))}
+                        {g.length === 0 && <div className="sotto">—</div>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+
+        {/* ============ CHI È USCITO DAL LISTONE ============ */}
+        <section className="pannello usciti">
+          <div className="pannello-testa">
+            <h2>Chi è uscito</h2>
+            <span className="mono">{persi.length} già presi da altri</span>
+          </div>
+          <p className="spiega">
+            Scrivi i nomi che le altre squadre si sono aggiudicate, uno alla volta o tutti insieme
+            separati da virgola. Bastano i cognomi, senza accenti.
+          </p>
+          <textarea
+            className="area-usciti"
+            rows={2}
+            value={usciti}
+            onChange={(e) => setUsciti(e.target.value)}
+            placeholder="Lautaro, Dimarco, McTominay, Kean…"
+          />
+          <Anteprima testo={usciti} stato={stato} onFuori={fuori} onSegna={segnaUsciti} />
+          {persi.length > 0 && (
+            <details className="elenco-persi">
+              <summary>Vedi i {persi.length} usciti</summary>
+              <div className="chips">
+                {persi.map((p) => (
+                  <button key={p.id} className="chip" onClick={() => annulla(p)} title="Rimettilo nel listone">
+                    {p.n} <span>✕</span>
+                  </button>
+                ))}
+              </div>
+            </details>
           )}
         </section>
 
+        {/* ================= ASSISTENTE (sempre visibile) ================= */}
         <section className="pannello scuro" ref={rifIa}>
           <div className="pannello-testa">
             <h2>Controllo notizie</h2>
-            <button className="pieno" onClick={revisione}>Rivedi tutta la busta</button>
           </div>
           <div className="riga-domanda">
             <input
               value={domanda}
               onChange={(e) => setDomanda(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && domandaLibera()}
-              placeholder="Es. Kean è già ufficiale al Como? Chi gioca punta nella Fiorentina?"
+              placeholder="Es. chi gioca punta nella Fiorentina adesso?"
             />
             <button className="bordo" onClick={domandaLibera}>Chiedi</button>
           </div>
@@ -313,73 +630,146 @@ export default function App() {
               )}
             </div>
           )}
-          {!ia.caricamento && !ia.testo && (
-            <p className="spiega">Prima di ogni offerta sopra i 15 crediti, controlla qui.</p>
-          )}
         </section>
 
-        <section className="pannello">
-          <div className="filtri">
-            {ROLES.map((R) => (
-              <button key={R.k} onClick={() => setRuolo(R.k)} className={"pillola" + (ruolo === R.k ? " attiva" : "")}>
-                {R.label}
+        {/* ================= LISTONE (fase 1) ================= */}
+        {fase === "buste" && (
+          <section className="pannello">
+            <div className="filtri">
+              {ROLES.map((R) => (
+                <button key={R.k} onClick={() => setRuolo(R.k)} className={"pillola" + (ruolo === R.k ? " attiva" : "")}>
+                  {R.label}
+                </button>
+              ))}
+              <button onClick={() => setSoloAllerte((v) => !v)} className={"pillola arancio" + (soloAllerte ? " attiva" : "")}>
+                Solo situazioni aperte
               </button>
-            ))}
-            <button onClick={() => setSoloAllerte((v) => !v)} className={"pillola arancio" + (soloAllerte ? " attiva" : "")}>
-              Solo situazioni aperte
-            </button>
-            <input
-              className="ricerca"
-              value={cerca}
-              onChange={(e) => setCerca(e.target.value)}
-              placeholder="Cerca nome, squadra o tag"
-            />
-          </div>
-
-          <div className="sommario">
-            <span>{inRuolo.length}/{meta.slots} slot · {spesaRuolo} di {meta.budget} crediti</span>
-            <span>{elenco.length} giocatori</span>
-          </div>
-
-          <div className="listone">
-            {elenco.map((p) => {
-              const s = stato[p.id];
-              const preso = s === "target" || s === "won";
-              return (
-                <div key={p.id} className={"riga-giocatore" + (preso ? " scelto" : "") + (s === "lost" ? " fuori" : "")}>
-                  <div className="dati">
-                    <div className="intestazione">
-                      <strong>{p.n}</strong>
-                      <span className="squadra">{p.t}</span>
-                      {p.tags.slice(0, 2).map((t) => (
-                        <span key={t} className="tag">{t.toUpperCase()}</span>
-                      ))}
+              <input className="ricerca" value={cerca} onChange={(e) => setCerca(e.target.value)} placeholder="Cerca nome, squadra o tag" />
+            </div>
+            <div className="sommario">
+              <span>{inBusta.filter((p) => p.r === ruolo).length}/{meta.slots} slot in busta</span>
+              <span>{elenco.length} giocatori</span>
+            </div>
+            <div className="listone">
+              {elenco.map((p) => {
+                const s = stato[p.id];
+                return (
+                  <div key={p.id} className={"riga-giocatore" + (s === "busta" ? " scelto" : "") + (s === "perso" ? " fuori" : "")}>
+                    <div className="dati">
+                      <div className="intestazione">
+                        <strong>{p.n}</strong>
+                        <span className="squadra">{p.t}</span>
+                        {p.tags.slice(0, 2).map((t) => (
+                          <span key={t} className="tag">{t.toUpperCase()}</span>
+                        ))}
+                      </div>
+                      {p.note && <div className="nota">{p.note}</div>}
+                      {p.al && <div className="nota arancio">! {p.al}</div>}
                     </div>
-                    {p.note && <div className="nota">{p.note}</div>}
-                    {p.al && <div className="nota arancio">! {p.al}</div>}
+                    <div className="prezzi">
+                      <div className="prezzo">{consigliata(p)}</div>
+                      <div className="listino">list. {p.q}</div>
+                    </div>
+                    <div className="bottoni">
+                      <button onClick={() => metti(p)} className={s === "busta" ? "pieno" : "bordo"}>
+                        {s === "busta" ? "In busta" : "Aggiungi"}
+                      </button>
+                      {s === "perso" ? (
+                        <button onClick={() => annulla(p)} className="bordo tenue" title="Rimettilo nel listone">Ripesca</button>
+                      ) : (
+                        <button onClick={() => fuori(p)} className="bordo rosso" title="Preso da un'altra squadra">Uscito</button>
+                      )}
+                      <button onClick={() => notizieSu(p)} className="bordo tenue" title="Ultime notizie">⌕</button>
+                    </div>
                   </div>
-                  <div className="prezzi">
-                    <div className="prezzo">{consigliata(p)}</div>
-                    <div className="listino">list. {p.q}</div>
-                  </div>
-                  <div className="bottoni">
-                    <button onClick={() => segna(p, "target")} className={preso ? "pieno" : "bordo"}>
-                      {s === "won" ? "Vinto" : s === "target" ? "In busta" : "Aggiungi"}
-                    </button>
-                    <button onClick={() => segna(p, "lost")} className="bordo rosso">Perso</button>
-                    <button onClick={() => notizieSu(p)} className="bordo tenue" title="Cerca le ultime notizie">⌕</button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <p className="pie">
-          Quotazioni su scala {BUDGET}, aggiornate al {AGGIORNATO_AL}. La busta resta salvata su questo dispositivo.
+          {SQUADRA} · quotazioni su scala {BUDGET}, aggiornate al {AGGIORNATO_AL}. Tutto resta salvato su questo dispositivo.
         </p>
       </main>
     </div>
+  );
+}
+
+
+/** Mostra in tempo reale chi verrà riconosciuto, e fa scegliere sugli ambigui. */
+function Anteprima({ testo, stato, onFuori, onSegna }) {
+  const righe = React.useMemo(() => analizzaElenco(testo, stato), [testo, stato]);
+  if (!righe.length) return null;
+
+  const sicuri = righe.filter((r) => r.trovati.length === 1 && !r.gia);
+  const ambigui = righe.filter((r) => r.trovati.length > 1);
+  const ignoti = righe.filter((r) => r.trovati.length === 0);
+  const gia = righe.filter((r) => r.gia);
+
+  return (
+    <div className="anteprima">
+      {sicuri.length > 0 && (
+        <div className="blocco-ant">
+          <div className="chips">
+            {sicuri.map((r) => (
+              <span key={r.riga} className="chip ok">
+                {r.trovati[0].n} <em>{r.trovati[0].t}</em>
+              </span>
+            ))}
+          </div>
+          <button className="pieno" onClick={onSegna}>
+            Segna {sicuri.length === 1 ? "questo" : `questi ${sicuri.length}`} come usciti
+          </button>
+        </div>
+      )}
+
+      {ambigui.map((r) => (
+        <div key={r.riga} className="blocco-ant">
+          <span className="etichetta arancio">“{r.riga}” — quale dei due?</span>
+          <div className="chips">
+            {r.trovati.map((p) => (
+              <button key={p.id} className="chip scegli" onClick={() => onFuori(p)}>
+                {p.n} <em>{p.t} · {p.r}</em>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {gia.length > 0 && (
+        <div className="sotto">Già sistemati: {gia.map((r) => r.riga).join(", ")}</div>
+      )}
+      {ignoti.length > 0 && (
+        <div className="sotto rosso">Non trovati nel listone: {ignoti.map((r) => r.riga).join(", ")}</div>
+      )}
+    </div>
+  );
+}
+
+/** Bottone che chiede il prezzo pagato prima di registrare l'acquisto. */
+function Aggiudica({ p, suggerito, onOk, etichetta = "Preso a…" }) {
+  const [aperto, setAperto] = useState(false);
+  const [val, setVal] = useState(suggerito);
+  if (!aperto)
+    return (
+      <button className="pieno" onClick={() => { setVal(suggerito); setAperto(true); }}>
+        {etichetta}
+      </button>
+    );
+  return (
+    <span className="conferma">
+      <input
+        type="number"
+        inputMode="numeric"
+        autoFocus
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && onOk(p, val)}
+      />
+      <button className="pieno" onClick={() => onOk(p, val)}>OK</button>
+      <button className="bordo tenue" onClick={() => setAperto(false)}>✕</button>
+    </span>
   );
 }
 

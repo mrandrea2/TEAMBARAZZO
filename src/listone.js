@@ -289,3 +289,48 @@ export const AGGR = {
 
 export const BUDGET = 250;
 export const AGGIORNATO_AL = "29 agosto 2026";
+
+/**
+ * LA PROPOSTA DI BUSTA — Team Barazzo
+ * 25 giocatori, 245 crediti impegnati, 5 tenuti da parte per i secondi giri.
+ * Chiave: "Nome|Ruolo" per distinguere gli omonimi. Valore: offerta in crediti.
+ */
+export const PROPOSTA = {
+  // Portieri — 19
+  "Meret|P": 13,
+  "Corvi|P": 3,
+  "Palmisani|P": 3,
+
+  // Difensori — 36
+  "Molina|D": 9,
+  "Doekhi|D": 7,
+  "Vitík|D": 5,
+  "Idzes|D": 3,
+  "Bracaglia|D": 3,
+  "Mitaj|D": 3,
+  "Haps|D": 3,
+  "Fortini|D": 3,
+
+  // Centrocampisti — 70
+  "Vlasic|C": 15,
+  "Rowe|C": 13,
+  "Frattesi|C": 11,
+  "Mandragora|C": 7,
+  "Gaetano|C": 7,
+  "Schmid|C": 7,
+  "Pobega|C": 5,
+  "Adzic|C": 5,
+
+  // Attaccanti — 120
+  "Hojlund|A": 37,
+  "Goncalo Ramos|A": 31,
+  "Kolo Muani|A": 27,
+  "Bowie|A": 11,
+  "Maldini|A": 9,
+  "Camarda|A": 5,
+};
+
+/** Le tre offerte su cui non si tratta: sovraofferta voluta. */
+export const COLPI = ["Hojlund|A", "Goncalo Ramos|A", "Vlasic|C"];
+
+export const SQUADRA = "Team Barazzo";
