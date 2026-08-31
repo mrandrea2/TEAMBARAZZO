@@ -1,17 +1,35 @@
+/* ============================================================
+   TEAM BARAZZO — sala aste
+   Fondo notturno, accenti oro, numeri in monospaziato.
+   L'ordine di lettura è: quanto ho in cassa, cosa devo fare, chi prendo.
+   ============================================================ */
+
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
 :root {
   --fondo: #050E1C;
   --navy: #0B1B33;
-  --pannello: #122744;
+  --pannello: #102340;
+  --rilievo: #16304F;
   --linea: #1E3A5F;
+  --linea-tenue: #16293F;
   --oro: #D4A537;
   --oro-chiaro: #F2CE63;
+  --oro-velo: rgba(212, 165, 55, .1);
   --carta: #EFEADD;
-  --tenue: #7E93AE;
-  --rosso: #C4453C;
-  --verde: #2FA46E;
-  --arancio: #E08A2E;
+  --tenue: #8298B3;
+  --rosso: #D8564C;
+  --verde: #35B47B;
+  --arancio: #E8963A;
+
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --raggio: 6px;
+  --tocco: 38px;         /* altezza minima dei bersagli sul telefono */
+
+  --display: 'Bebas Neue', system-ui, sans-serif;
+  --testo: 'Barlow', system-ui, sans-serif;
+  --stretto: 'Barlow Condensed', system-ui, sans-serif;
+  --numeri: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -20,313 +38,204 @@ body {
   margin: 0;
   background: var(--fondo);
   color: var(--carta);
-  font-family: 'Barlow', system-ui, sans-serif;
+  font-family: var(--testo);
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
 
-button { font-family: inherit; cursor: pointer; }
-input { font-family: inherit; }
-button:focus-visible, input:focus-visible, a:focus-visible {
+button, input, textarea { font-family: inherit; font-size: inherit; }
+button { cursor: pointer; }
+a { color: var(--oro); }
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, label:focus-within {
   outline: 2px solid var(--oro);
   outline-offset: 2px;
 }
 
-@keyframes entra { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-.comparsa { animation: entra .35s ease both; }
+@keyframes entra { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.comparsa { animation: entra .3s ease both; }
 @media (prefers-reduced-motion: reduce) { .comparsa { animation: none; } }
 
-/* --- testata --- */
+/* ---------- TESTATA ---------- */
+
 .testata {
   position: sticky; top: 0; z-index: 30;
-  background: var(--navy);
+  background: linear-gradient(180deg, var(--navy), #08172B);
   border-bottom: 1px solid var(--linea);
-  padding: 12px 16px;
 }
 .testata-interno {
-  max-width: 1100px; margin: 0 auto;
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 16px; flex-wrap: wrap;
+  max-width: 1080px; margin: 0 auto;
+  padding: var(--s3) var(--s4);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s4); flex-wrap: wrap;
 }
+.stemma { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.pallone { flex-shrink: 0; filter: drop-shadow(0 3px 12px rgba(0, 0, 0, .55)); }
+.identita { min-width: 0; }
 .occhiello {
-  color: var(--oro); font-family: 'Barlow Condensed';
-  letter-spacing: .18em; font-size: 11px;
+  font-family: var(--stretto); letter-spacing: .16em;
+  font-size: 10px; color: var(--oro);
 }
 .testata h1 {
-  font-family: 'Bebas Neue'; font-size: 34px; line-height: 1;
-  letter-spacing: .02em; margin: 0;
+  margin: 1px 0 0;
+  font-family: var(--display); font-size: 32px; line-height: .95;
+  letter-spacing: .02em;
 }
-.contatori { display: flex; gap: 20px; align-items: flex-end; font-family: 'IBM Plex Mono'; }
-.contatore { text-align: right; }
-.contatore .etichetta { font-size: 10px; letter-spacing: .14em; color: var(--tenue); font-family: 'Barlow Condensed'; }
-.contatore .valore { font-size: 20px; line-height: 1; font-weight: 600; }
-.contatore.grande .valore { font-size: 30px; }
+.sottotitolo { color: var(--tenue); font-size: 12px; margin-top: 2px; }
+
+/* La cassa: tre riquadri, il centrale è quello che conta */
+.contatori { display: flex; gap: var(--s2); }
+.contatore {
+  min-width: 74px; padding: var(--s2) var(--s3);
+  border: 1px solid var(--linea); border-radius: var(--raggio);
+  background: rgba(255, 255, 255, .02);
+  text-align: right;
+}
+.contatore .etichetta {
+  font-family: var(--stretto); letter-spacing: .12em;
+  font-size: 9px; color: var(--tenue);
+}
+.contatore .valore {
+  font-family: var(--numeri); font-size: 20px; line-height: 1.15; font-weight: 600;
+}
+.contatore.grande { border-color: var(--oro); background: var(--oro-velo); }
+.contatore.grande .valore { font-size: 28px; }
 .contatore.oro .valore { color: var(--oro-chiaro); }
 .contatore.rosso .valore { color: var(--rosso); }
 .contatore.verde .valore { color: var(--verde); }
 
-main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-
-/* --- pannelli --- */
-.pannello { background: var(--navy); border: 1px solid var(--linea); border-radius: 4px; padding: 12px; }
-.pannello.scuro { background: var(--pannello); }
-.pannello.allerta { background: var(--pannello); border-color: var(--arancio); }
-.pannello.perso { background: var(--pannello); border-color: var(--rosso); border-left: 4px solid var(--rosso); }
-.pannello-testa {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+/* Fasi: un unico blocco segmentato */
+.fasi {
+  max-width: 1080px; margin: 0 auto;
+  padding: 0 var(--s4);
+  display: flex; gap: 2px;
+  overflow-x: auto; scrollbar-width: none;
 }
-.pannello-testa h2 { font-family: 'Bebas Neue'; font-size: 22px; letter-spacing: .04em; margin: 0; }
-.azioni { display: flex; gap: 8px; }
+.fasi::-webkit-scrollbar { display: none; }
+.fase {
+  flex: 1 0 auto; min-height: var(--tocco); padding: 0 var(--s3);
+  border: 1px solid var(--linea); border-bottom: none;
+  border-radius: var(--raggio) var(--raggio) 0 0;
+  background: transparent; color: var(--tenue);
+  font-family: var(--stretto); font-weight: 600;
+  letter-spacing: .06em; font-size: 13px; white-space: nowrap;
+}
+.fase:hover { color: var(--carta); }
+.fase.attiva { background: var(--oro); color: var(--fondo); border-color: var(--oro); }
 
-.etichetta { font-family: 'Barlow Condensed'; letter-spacing: .14em; font-size: 11px; color: var(--tenue); }
+/* ---------- IMPIANTO ---------- */
+
+main {
+  max-width: 1080px; margin: 0 auto;
+  padding: var(--s4);
+  display: grid; gap: var(--s4);
+}
+
+.pannello {
+  background: var(--navy);
+  border: 1px solid var(--linea);
+  border-radius: var(--raggio);
+  padding: var(--s4);
+}
+.pannello.scuro,
+.pannello.piano,
+.pannello.studio,
+.pannello.cassa { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
+.pannello.allerta { background: var(--pannello); border-color: var(--arancio); }
+.pannello.perso { background: var(--pannello); border-left: 3px solid var(--rosso); }
+.pannello.coach { border-color: var(--oro); scroll-margin-top: 96px; }
+.pannello.coach.aperto { box-shadow: 0 0 0 1px var(--oro), 0 8px 34px rgba(0, 0, 0, .55); }
+
+.pannello-testa {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s2); flex-wrap: wrap;
+  margin-bottom: var(--s3); padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--linea-tenue);
+}
+.pannello-testa h2 {
+  margin: 0; font-family: var(--display); font-size: 21px;
+  letter-spacing: .04em; position: relative; padding-left: 11px;
+}
+.pannello-testa h2::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px;
+  width: 3px; background: var(--oro); border-radius: 2px;
+}
+.azioni { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+
+/* ---------- TESTO DI SERVIZIO ---------- */
+
+.etichetta { font-family: var(--stretto); letter-spacing: .13em; font-size: 11px; color: var(--tenue); }
 .etichetta.oro { color: var(--oro); }
 .etichetta.rosso { color: var(--rosso); }
 .etichetta.arancio { color: var(--arancio); }
-.spiega { color: var(--tenue); font-size: 13px; }
-.mono { font-family: 'IBM Plex Mono'; font-size: 12px; color: var(--tenue); }
+.spiega { color: var(--tenue); font-size: 13px; margin: 0 0 var(--s2); }
+.sotto { color: var(--tenue); font-size: 12px; }
+.sotto.rosso, .rosso { color: var(--rosso); }
+.sotto.arancio, .arancio { color: var(--arancio); }
+.tenue { color: var(--tenue); }
+.oro { color: var(--oro-chiaro); }
+.mono { font-family: var(--numeri); font-size: 12px; color: var(--tenue); }
 .mono.rosso { color: var(--rosso); }
-.rosso { color: var(--rosso); }
-.arancio { color: var(--arancio); }
+.spazio { margin-top: var(--s3); }
+.nome { min-width: 0; }
+.squadra { color: var(--tenue); font-size: 12px; }
+.nota { font-size: 12px; color: var(--tenue); margin-top: 2px; }
+.nota.arancio { color: var(--arancio); }
+.stella { color: var(--oro); }
+.bang { color: var(--arancio); font-weight: 700; }
+.vuoto { text-align: center; color: var(--tenue); padding: var(--s5) 0; margin: 0; }
+.pie { text-align: center; color: var(--tenue); font-size: 12px; padding-bottom: var(--s6); margin: 0; }
 
-/* --- bottoni --- */
+/* ---------- COMANDI ---------- */
+
 .pillola, .bordo, .pieno {
-  padding: 5px 12px; border-radius: 4px; font-size: 13px; font-weight: 600;
+  min-height: 32px; padding: 5px 13px;
+  border-radius: var(--raggio); font-size: 13px; font-weight: 600;
   border: 1px solid var(--linea); background: transparent; color: var(--carta);
+  transition: background .12s ease, border-color .12s ease;
 }
+.pillola:hover, .bordo:hover { border-color: var(--oro); }
 .pillola.attiva, .pieno { background: var(--oro); color: var(--fondo); border-color: var(--oro); }
+.pieno:hover { background: var(--oro-chiaro); }
+.pieno:disabled { opacity: .5; cursor: default; }
 .pillola.arancio { border-color: var(--arancio); color: var(--arancio); }
 .pillola.arancio.attiva { background: var(--arancio); color: var(--fondo); }
 .bordo { border-color: var(--oro); color: var(--oro); }
 .bordo.tenue { border-color: var(--linea); color: var(--tenue); }
+.bordo.tenue:hover { color: var(--carta); }
 .bordo.rosso { border-color: var(--linea); color: var(--rosso); }
-
-.riga-controlli { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-/* --- perso e alternative --- */
-.riga-perso { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.barrato { text-decoration: line-through; opacity: .65; }
-.chiudi { margin-left: auto; background: none; border: none; color: var(--tenue); font-size: 15px; }
-.griglia-alt { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-.scheda-alt {
-  text-align: left; padding: 8px; border-radius: 4px;
-  background: var(--navy); border: 1px solid var(--linea); color: var(--carta);
+.bordo.rosso:hover { border-color: var(--rosso); }
+.ics, .chiudi {
+  background: none; border: none; color: var(--rosso);
+  font-size: 16px; line-height: 1; padding: 4px 6px;
 }
-.scheda-alt.prima { border-color: var(--oro); }
-.scheda-alt-testa { display: flex; justify-content: space-between; align-items: baseline; }
-.scheda-alt-testa strong { font-family: 'Barlow Condensed'; font-size: 18px; }
-.sotto { color: var(--tenue); font-size: 12px; }
-.nota { font-size: 12px; color: var(--tenue); margin-top: 2px; }
-.nota.arancio { color: var(--arancio); }
+.chiudi { color: var(--tenue); margin-left: auto; }
 
-/* --- busta --- */
-.vuoto { text-align: center; color: var(--tenue); padding: 20px 0; }
-.griglia-reparti { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.reparto-testa { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-.barra { height: 3px; background: var(--linea); border-radius: 2px; margin-bottom: 8px; }
-.riempimento { height: 3px; background: var(--oro); border-radius: 2px; }
-.riempimento.sopra { background: var(--rosso); }
-.riga-busta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-.spunta { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--linea); background: transparent; flex-shrink: 0; }
-.spunta.presa { background: var(--verde); border-color: var(--verde); }
-.riga-busta .nome { flex: 1; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bang { color: var(--arancio); font-weight: 700; }
-.squadra { color: var(--tenue); font-size: 12px; }
-.riga-busta input {
-  width: 56px; padding: 3px 4px; text-align: right; border-radius: 4px;
-  background: var(--fondo); border: 1px solid var(--linea); color: var(--oro-chiaro);
-  font-family: 'IBM Plex Mono'; font-size: 13px;
+.riga-controlli { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.riga-domanda { display: flex; gap: var(--s2); }
+.riga-domanda input, .ricerca, .area-usciti {
+  flex: 1; min-width: 0; padding: 8px 10px;
+  border-radius: var(--raggio); border: 1px solid var(--linea);
+  background: var(--fondo); color: var(--carta);
 }
-.ics { background: none; border: none; color: var(--rosso); font-size: 15px; padding: 0 4px; }
-
-/* --- assistente --- */
-.riga-domanda { display: flex; gap: 8px; margin-bottom: 8px; }
-.riga-domanda input {
-  flex: 1; padding: 8px; border-radius: 4px;
-  background: var(--fondo); border: 1px solid var(--linea); color: var(--carta); font-size: 14px;
-}
-.attesa { color: var(--oro); font-size: 14px; }
-.risposta { white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
-.fonti { display: flex; gap: 10px; flex-wrap: wrap; }
-.fonti a { color: var(--tenue); font-size: 12px; }
-
-/* --- listone --- */
-.filtri {
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-  padding-bottom: 10px; border-bottom: 1px solid var(--linea);
-}
-.ricerca {
-  flex: 1; min-width: 160px; padding: 5px 8px; border-radius: 4px;
-  background: var(--fondo); border: 1px solid var(--linea); color: var(--carta); font-size: 13px;
-}
-.sommario { display: flex; justify-content: space-between; font-size: 12px; color: var(--tenue); padding: 8px 0; }
-.listone { max-height: 560px; overflow-y: auto; }
-.listone::-webkit-scrollbar { width: 6px; }
-.listone::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 3px; }
-.riga-giocatore { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--linea); }
-.riga-giocatore.scelto { background: rgba(212, 165, 55, .07); }
-.riga-giocatore.fuori { opacity: .4; }
-.riga-giocatore.fuori strong { text-decoration: line-through; }
-.dati { flex: 1; min-width: 0; }
-.intestazione { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.intestazione strong { font-family: 'Barlow Condensed'; font-size: 19px; }
-.tag { font-size: 10px; letter-spacing: .08em; color: var(--oro); border: 1px solid var(--linea); padding: 0 5px; border-radius: 2px; }
-.prezzi { text-align: right; flex-shrink: 0; font-family: 'IBM Plex Mono'; }
-.prezzo { font-size: 17px; color: var(--oro-chiaro); }
-.listino { font-size: 10px; color: var(--tenue); }
-.bottoni { display: flex; gap: 4px; flex-shrink: 0; }
-.bottoni button { padding: 4px 8px; font-size: 12px; }
-
-.pie { text-align: center; color: var(--tenue); font-size: 12px; padding-bottom: 24px; }
-
-@media (max-width: 560px) {
-  .testata h1 { font-size: 28px; }
-  .contatori { gap: 14px; }
-  .bottoni { flex-direction: column; }
-  .riga-giocatore { align-items: flex-start; }
-}
-
-/* ============================================================
-   TEAM BARAZZO — stemma e piano d'asta
-   ============================================================ */
-
-.stemma { display: flex; align-items: center; gap: 14px; }
-
-/* Lo scudetto: la foto dentro un anello dorato, tagliata a scudo */
-.scudo {
-  width: 76px; height: 86px; flex-shrink: 0;
-  position: relative;
-  background: linear-gradient(160deg, var(--oro-chiaro), var(--oro) 55%, #9c7820);
-  clip-path: polygon(50% 0%, 100% 12%, 100% 62%, 50% 100%, 0% 62%, 0% 12%);
-  display: grid; place-items: center;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, .45);
-}
-.scudo img {
-  width: 68px; height: 78px;
-  object-fit: cover; object-position: 62% 26%;
-  clip-path: polygon(50% 0%, 100% 12%, 100% 62%, 50% 100%, 0% 62%, 0% 12%);
-}
-
-.testata h1 { margin: 2px 0 0; }
-.sottotitolo { color: var(--tenue); font-size: 12px; margin-top: 2px; }
-
-/* --- il piano --- */
-.pannello.piano { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
-.griglia-piano {
-  display: grid; gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-}
-.griglia-piano p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--carta); }
-
-/* --- offerte decisive --- */
-.riga-busta.colpo { border-left: 2px solid var(--oro); padding-left: 6px; margin-left: -8px; }
-.stella { color: var(--oro); margin-right: 2px; }
-.riga-allerta { font-size: 13px; margin-top: 4px; }
-.riga-allerta span { color: var(--tenue); }
-
-@media (max-width: 560px) {
-  .scudo { width: 60px; height: 68px; }
-  .scudo img { width: 53px; height: 61px; }
-  .stemma { gap: 10px; }
-}
-
-/* ============================================================
-   LE TRE FASI: buste → esito → diretta
-   ============================================================ */
-
-.fasi {
-  max-width: 1100px; margin: 10px auto 0;
-  display: flex; gap: 6px;
-}
-.fase {
-  flex: 1; padding: 8px 6px; border-radius: 4px 4px 0 0;
-  border: 1px solid var(--linea); border-bottom: none;
-  background: transparent; color: var(--tenue);
-  font-family: 'Barlow Condensed'; font-weight: 600;
-  letter-spacing: .06em; font-size: 13px;
-}
-.fase.attiva { background: var(--oro); color: var(--fondo); border-color: var(--oro); }
+.riga-domanda input { min-height: var(--tocco); }
+.ricerca { font-size: 13px; min-height: 32px; }
+.area-usciti { width: 100%; resize: vertical; line-height: 1.4; }
 
 .toast {
-  background: var(--verde); color: #04240f;
-  padding: 7px 12px; border-radius: 4px;
+  background: var(--verde); color: #042416;
+  padding: 8px 14px; border-radius: var(--raggio);
   font-size: 13px; font-weight: 600; text-align: center;
 }
-.spazio { margin-top: 12px; }
 
-/* --- esito buste --- */
-.blocco-esito { margin-top: 14px; }
-.riga-esito {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 7px 6px; border-top: 1px solid var(--linea);
-}
-.riga-esito.preso { background: rgba(47, 164, 110, .12); border-left: 2px solid var(--verde); }
-.riga-esito.perso { background: rgba(196, 69, 60, .08); border-left: 2px solid var(--rosso); opacity: .65; }
-.riga-esito .nome { flex: 1; min-width: 140px; font-size: 14px; }
-.scelta { display: flex; gap: 6px; align-items: center; }
-.pagato {
-  margin-left: 6px; font-family: 'IBM Plex Mono'; font-size: 12px;
-  color: var(--verde);
-}
+/* ---------- ETICHETTE E PASTIGLIE ---------- */
 
-/* --- conferma prezzo --- */
-.conferma { display: inline-flex; gap: 4px; align-items: center; }
-.conferma input {
-  width: 56px; padding: 4px; text-align: right; border-radius: 4px;
-  background: var(--fondo); border: 1px solid var(--oro); color: var(--oro-chiaro);
-  font-family: 'IBM Plex Mono'; font-size: 13px;
-}
-
-/* --- cassa in diretta --- */
-.pannello.cassa { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
-.numeroni {
-  display: flex; gap: 24px; flex-wrap: wrap;
-  padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--linea);
-}
-.grosso { font-family: 'IBM Plex Mono'; font-size: 32px; line-height: 1.1; font-weight: 600; }
-.grosso.oro { color: var(--oro-chiaro); }
-.completa { color: var(--verde); font-size: 15px; }
-
-.griglia-quote {
-  display: grid; gap: 12px; margin-top: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-.quota { border: 1px solid var(--linea); border-radius: 4px; padding: 8px; }
-.slotini { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 2px; }
-.slotino {
-  min-width: 32px; text-align: center; padding: 3px 6px; border-radius: 3px;
-  background: var(--fondo); border: 1px solid var(--oro);
-  color: var(--oro-chiaro); font-family: 'IBM Plex Mono'; font-size: 14px;
-}
-.slotino:first-child { background: var(--oro); color: var(--fondo); }
-
-.riga-giocatore.primo { background: rgba(212, 165, 55, .1); }
-.azioni-alt { display: flex; gap: 6px; margin-top: 8px; }
-
-@media (max-width: 560px) {
-  .fase { font-size: 11px; letter-spacing: .02em; }
-  .numeroni { gap: 16px; }
-  .grosso { font-size: 26px; }
-  .riga-esito { gap: 6px; }
-}
-
-/* ============================================================
-   CHI È USCITO DAL LISTONE
-   ============================================================ */
-
-.pannello.usciti { border-color: var(--linea); }
-.area-usciti {
-  width: 100%; margin-top: 8px; padding: 9px; border-radius: 4px; resize: vertical;
-  background: var(--fondo); border: 1px solid var(--linea); color: var(--carta);
-  font-family: 'Barlow'; font-size: 14px; line-height: 1.4;
-}
-.area-usciti:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
-
-.anteprima { margin-top: 10px; display: grid; gap: 10px; }
-.blocco-ant { display: grid; gap: 7px; justify-items: start; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips { display: flex; gap: var(--s1) var(--s2); flex-wrap: wrap; }
 .chip {
   display: inline-flex; align-items: baseline; gap: 5px;
-  padding: 3px 9px; border-radius: 12px; font-size: 13px;
+  padding: 4px 11px; border-radius: 14px; font-size: 13px;
   background: transparent; border: 1px solid var(--linea); color: var(--carta);
 }
 .chip em { font-style: normal; color: var(--tenue); font-size: 11px; }
@@ -334,109 +243,285 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16p
 .chip.ok em { color: var(--rosso); opacity: .7; }
 .chip.scegli { border-color: var(--arancio); color: var(--arancio); }
 .chip.scegli em { color: var(--arancio); opacity: .7; }
-.chip span { color: var(--tenue); font-size: 11px; }
-
-.elenco-persi { margin-top: 12px; }
-.elenco-persi summary {
-  cursor: pointer; color: var(--tenue); font-size: 13px;
-  font-family: 'Barlow Condensed'; letter-spacing: .08em;
-}
-.elenco-persi .chips { margin-top: 8px; }
-.sotto.rosso { color: var(--rosso); }
-
-/* ============================================================
-   STEMMA COL PALLONE
-   ============================================================ */
-
-.pallone { flex-shrink: 0; filter: drop-shadow(0 3px 12px rgba(0, 0, 0, .5)); }
-
-.presidente { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
-.presidente img {
-  width: 26px; height: 26px; border-radius: 50%;
-  object-fit: cover; object-position: 62% 26%;
-  border: 1.5px solid var(--oro);
-}
-.presidente span { color: var(--tenue); font-size: 12px; }
-
-/* ============================================================
-   STUDIO — riscrittura di busta e suggerimenti
-   ============================================================ */
-
-.pannello.studio { background: linear-gradient(180deg, var(--pannello), var(--navy)); }
-.scorciatoie { margin: 10px 0 8px; }
-.scorciatoie .chip { cursor: pointer; }
+.scorciatoie { margin: var(--s2) 0 var(--s3); }
 .scorciatoie .chip:hover { border-color: var(--oro); color: var(--oro); }
-
-.risultato { margin-top: 12px; }
-.tabella { margin: 10px 0; border-top: 1px solid var(--linea); }
-.riga-proposta {
-  display: flex; align-items: baseline; gap: 8px;
-  padding: 6px 2px; border-bottom: 1px solid var(--linea);
+.tag {
+  font-size: 9px; letter-spacing: .09em; color: var(--oro);
+  border: 1px solid var(--linea); padding: 1px 6px; border-radius: 3px;
 }
 .ruolino {
-  width: 18px; flex-shrink: 0; text-align: center;
-  font-family: 'Barlow Condensed'; font-weight: 700; font-size: 12px;
-  color: var(--oro); border: 1px solid var(--linea); border-radius: 3px;
+  width: 20px; flex-shrink: 0; text-align: center; border-radius: 3px;
+  font-family: var(--stretto); font-weight: 700; font-size: 12px;
+  color: var(--oro); border: 1px solid var(--linea);
+}
+
+/* ---------- IL PIANO ---------- */
+
+.griglia-piano {
+  display: grid; gap: var(--s4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.griglia-piano p { margin: var(--s1) 0 0; font-size: 13px; line-height: 1.55; }
+
+/* ---------- LA BUSTA ---------- */
+
+.griglia-reparti {
+  display: grid; gap: var(--s4);
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.reparto-testa { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s1); }
+.barra { height: 3px; background: var(--linea); border-radius: 2px; margin-bottom: var(--s2); }
+.riempimento { height: 3px; background: var(--oro); border-radius: 2px; transition: width .2s ease; }
+.riempimento.sopra { background: var(--rosso); }
+
+.riga-busta {
+  display: grid; grid-template-columns: auto 1fr auto auto;
+  align-items: center; gap: var(--s2);
+  min-height: 30px;
+}
+.riga-busta.colpo { border-left: 2px solid var(--oro); padding-left: var(--s2); margin-left: -10px; }
+.riga-busta .nome { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.riga-busta input {
+  width: 54px; padding: 3px 5px; text-align: right;
+  border-radius: 4px; background: var(--fondo);
+  border: 1px solid var(--linea); color: var(--oro-chiaro);
+  font-family: var(--numeri); font-size: 13px;
+}
+.spunta {
+  width: 19px; height: 19px; border-radius: 4px; flex-shrink: 0;
+  border: 1px solid var(--linea); background: transparent;
+}
+.spunta.presa { background: var(--verde); border-color: var(--verde); }
+
+/* ---------- LISTONE ---------- */
+
+.filtri {
+  display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap;
+  padding-bottom: var(--s3); border-bottom: 1px solid var(--linea-tenue);
+}
+.sommario {
+  display: flex; justify-content: space-between; gap: var(--s2);
+  font-size: 12px; color: var(--tenue); padding: var(--s2) 0;
+}
+.listone { max-height: 60vh; overflow-y: auto; scrollbar-width: thin; }
+.listone::-webkit-scrollbar { width: 6px; }
+.listone::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 3px; }
+
+.riga-giocatore {
+  display: grid; grid-template-columns: 1fr auto auto;
+  align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s1);
+  border-top: 1px solid var(--linea-tenue);
+}
+.riga-giocatore.scelto { background: var(--oro-velo); }
+.riga-giocatore.primo, .riga-giocatore.mirino { background: rgba(212, 165, 55, .13); }
+.riga-giocatore.mirino { border-left: 2px solid var(--oro); }
+.riga-giocatore.fuori { opacity: .38; }
+.riga-giocatore.fuori strong { text-decoration: line-through; }
+.dati { min-width: 0; }
+.intestazione { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+.intestazione strong { font-family: var(--stretto); font-size: 18px; }
+.prezzi { text-align: right; font-family: var(--numeri); }
+.prezzo { font-size: 17px; color: var(--oro-chiaro); line-height: 1.1; }
+.listino { font-size: 10px; color: var(--tenue); }
+.bottoni { display: flex; gap: var(--s1); }
+.bottoni button { padding: 5px 9px; font-size: 12px; min-height: 30px; }
+
+/* ---------- PERSO E ALTERNATIVE ---------- */
+
+.riga-perso { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s2); }
+.barrato { text-decoration: line-through; opacity: .6; }
+.griglia-alt { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.scheda-alt {
+  padding: var(--s3); border-radius: var(--raggio);
+  background: var(--navy); border: 1px solid var(--linea); text-align: left;
+}
+.scheda-alt.prima { border-color: var(--oro); }
+.scheda-alt-testa { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
+.scheda-alt-testa strong { font-family: var(--stretto); font-size: 17px; }
+.azioni-alt { display: flex; gap: var(--s2); margin-top: var(--s2); }
+.riga-allerta { font-size: 13px; margin-top: var(--s1); }
+.riga-allerta span { color: var(--tenue); }
+
+/* ---------- ESITO DELLE BUSTE ---------- */
+
+.blocco-esito { margin-top: var(--s4); }
+.riga-esito {
+  display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap;
+  padding: var(--s2) var(--s2); margin-top: var(--s1);
+  border-radius: var(--raggio); border: 1px solid transparent;
+  background: rgba(255, 255, 255, .02);
+}
+.riga-esito.preso { background: rgba(53, 180, 123, .12); border-color: rgba(53, 180, 123, .4); }
+.riga-esito.perso { background: rgba(216, 86, 76, .08); opacity: .6; }
+.riga-esito .nome { flex: 1; min-width: 140px; font-size: 14px; }
+.scelta { display: flex; gap: var(--s1); align-items: center; }
+.pagato { margin-left: var(--s2); font-family: var(--numeri); font-size: 12px; color: var(--verde); }
+.conferma { display: inline-flex; gap: var(--s1); align-items: center; }
+.conferma input {
+  width: 54px; padding: 5px; text-align: right; border-radius: 4px;
+  background: var(--fondo); border: 1px solid var(--oro); color: var(--oro-chiaro);
+  font-family: var(--numeri); font-size: 13px;
+}
+
+/* ---------- CASSA IN DIRETTA ---------- */
+
+.numeroni {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--s3); padding-bottom: var(--s3); margin-bottom: var(--s3);
+  border-bottom: 1px solid var(--linea-tenue);
+}
+.grosso { font-family: var(--numeri); font-size: 30px; line-height: 1.1; font-weight: 600; }
+.grosso.oro { color: var(--oro-chiaro); }
+.completa { color: var(--verde); font-size: 15px; margin: 0; }
+.griglia-quote {
+  display: grid; gap: var(--s3); margin-top: var(--s3);
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+}
+.quota { border: 1px solid var(--linea); border-radius: var(--raggio); padding: var(--s3); }
+.slotini { display: flex; gap: var(--s1); flex-wrap: wrap; margin: var(--s2) 0 var(--s1); }
+.slotino {
+  min-width: 34px; text-align: center; padding: 3px 7px; border-radius: 4px;
+  background: var(--fondo); border: 1px solid var(--oro);
+  color: var(--oro-chiaro); font-family: var(--numeri); font-size: 14px;
+}
+.slotino:first-child { background: var(--oro); color: var(--fondo); font-weight: 600; }
+
+/* ---------- STUDIO ---------- */
+
+.risultato { margin-top: var(--s3); }
+.tabella { margin: var(--s3) 0; border-top: 1px solid var(--linea-tenue); }
+.riga-proposta {
+  display: flex; align-items: baseline; gap: var(--s2);
+  padding: var(--s2) 2px; border-bottom: 1px solid var(--linea-tenue);
 }
 .riga-proposta .nome { flex: 1; font-size: 14px; }
 .perche { display: block; color: var(--tenue); font-size: 12px; margin-top: 1px; }
-.cifra {
-  font-family: 'IBM Plex Mono'; font-size: 16px; color: var(--oro-chiaro);
-  flex-shrink: 0;
-}
+.cifra { font-family: var(--numeri); font-size: 16px; color: var(--oro-chiaro); flex-shrink: 0; }
 .conti {
   display: flex; justify-content: space-between; align-items: baseline;
-  gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
-  font-family: 'IBM Plex Mono'; font-size: 14px;
+  gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s3);
+  font-family: var(--numeri); font-size: 14px;
 }
-.conti .oro { color: var(--oro-chiaro); }
+.risposta { white-space: pre-wrap; font-size: 14px; line-height: 1.55; margin: var(--s1) 0 0; }
+.attesa { color: var(--oro); font-size: 14px; }
+.fonti { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s2); }
+.fonti a { color: var(--tenue); font-size: 12px; }
 
-.riga-giocatore.mirino { background: rgba(212, 165, 55, .14); border-left: 2px solid var(--oro); }
-
-/* ============================================================
-   COACH — conversazione presente in ogni fase
-   ============================================================ */
-
-.pannello.coach {
-  background: linear-gradient(180deg, var(--pannello), var(--navy));
-  border-color: var(--oro);
-  scroll-margin-top: 90px;
-}
-.pannello.coach.aperto { box-shadow: 0 0 0 1px var(--oro), 0 6px 30px rgba(0, 0, 0, .5); }
+/* ---------- COACH ---------- */
 
 .conversazione {
-  max-height: 420px; overflow-y: auto;
-  margin: 10px 0; display: grid; gap: 10px;
+  max-height: 46vh; overflow-y: auto; scrollbar-width: thin;
+  margin: var(--s3) 0; display: grid; gap: var(--s2);
 }
 .conversazione::-webkit-scrollbar { width: 6px; }
 .conversazione::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 3px; }
-
-.bolla { border-radius: 8px; padding: 9px 12px; max-width: 92%; }
+.bolla { border-radius: 10px; padding: 10px 13px; max-width: 90%; }
 .bolla p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
 .bolla.user {
   justify-self: end; background: var(--oro); color: var(--fondo);
-  border-bottom-right-radius: 2px; font-weight: 500;
+  border-bottom-right-radius: 3px; font-weight: 500;
 }
 .bolla.assistant {
   justify-self: start; background: var(--fondo);
-  border: 1px solid var(--linea); border-bottom-left-radius: 2px;
+  border: 1px solid var(--linea); border-bottom-left-radius: 3px;
 }
 .bolla.attesa { color: var(--oro); font-size: 14px; }
-.bolla .fonti { margin-top: 6px; }
-
-/* Pulsante flottante: il coach è sempre a un tocco di distanza */
 .bolla-coach {
-  position: fixed; right: 16px; bottom: 16px; z-index: 40;
-  padding: 11px 18px; border-radius: 24px;
+  position: fixed; right: var(--s4); bottom: var(--s4); z-index: 40;
+  min-height: 44px; padding: 0 20px; border-radius: 22px;
   background: var(--oro); color: var(--fondo); border: none;
-  font-family: 'Barlow Condensed'; font-weight: 700;
+  font-family: var(--stretto); font-weight: 700;
   letter-spacing: .12em; font-size: 14px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, .55);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .6);
 }
 .bolla-coach:hover { background: var(--oro-chiaro); }
 
-@media (max-width: 560px) {
+/* ---------- CHI È USCITO ---------- */
+
+.anteprima { margin-top: var(--s3); display: grid; gap: var(--s3); }
+.blocco-ant { display: grid; gap: var(--s2); justify-items: start; }
+.elenco-persi { margin-top: var(--s3); }
+.elenco-persi summary {
+  cursor: pointer; color: var(--tenue); font-size: 12px;
+  font-family: var(--stretto); letter-spacing: .1em;
+}
+.elenco-persi summary:hover, details summary:hover { color: var(--oro); }
+.elenco-persi .chips { margin-top: var(--s2); }
+details summary { cursor: pointer; }
+
+/* ---------- SPOGLIO ---------- */
+
+.carica { display: inline-block; margin-top: var(--s2); cursor: pointer; }
+.carica input { position: absolute; opacity: 0; width: 0; height: 0; }
+.carica span {
+  display: inline-block; padding: 13px 22px; border-radius: var(--raggio);
+  border: 1px dashed var(--oro); color: var(--oro); font-weight: 600; font-size: 14px;
+}
+.carica:hover span { background: var(--oro-velo); }
+
+.ordine-buste { margin: var(--s2) 0; }
+.riga-busta-caricata {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s1); border-bottom: 1px solid var(--linea-tenue);
+}
+.posizione {
+  width: 24px; height: 24px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--oro); color: var(--fondo);
+  font-family: var(--numeri); font-size: 12px; font-weight: 600;
+}
+.riga-busta-caricata .nome { flex: 1; font-size: 14px; }
+.riga-busta-caricata em { font-style: normal; color: var(--tenue); font-size: 12px; margin-left: 6px; }
+.senza-ora { display: block; color: var(--arancio); font-size: 11px; }
+.frecce { display: flex; gap: var(--s1); }
+.frecce button { padding: 3px 10px; font-size: 13px; line-height: 1.2; min-height: 28px; }
+.frecce button:disabled { opacity: .3; cursor: default; }
+
+.squadra-esito { padding: var(--s3) 0; border-top: 1px solid var(--linea-tenue); }
+.squadra-testa {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s2);
+}
+.squadra-testa strong {
+  font-family: var(--display); font-size: 19px;
+  letter-spacing: .04em; color: var(--oro);
+}
+.riga-reparto { display: flex; gap: var(--s2); align-items: baseline; margin-bottom: var(--s1); }
+.riga-reparto > span:last-child { display: flex; gap: var(--s1); flex-wrap: wrap; }
+.vinto {
+  padding: 2px 9px; border-radius: 12px; font-size: 13px;
+  background: var(--fondo); border: 1px solid var(--linea);
+}
+.vinto b { font-family: var(--numeri); color: var(--oro-chiaro); font-weight: 600; }
+
+/* ---------- TELEFONO ---------- */
+
+@media (max-width: 700px) {
+  main { padding: var(--s3); gap: var(--s3); }
+  .pannello { padding: var(--s3); }
+  .testata-interno { padding: var(--s2) var(--s3); gap: var(--s2); }
+  .fasi { padding: 0 var(--s3); }
+  .testata h1 { font-size: 26px; }
+  .contatori { width: 100%; }
+  .contatore { flex: 1; min-width: 0; }
+  .fase { font-size: 12px; letter-spacing: .03em; padding: 0 var(--s2); }
+
+  /* Nel listone, i comandi vanno sotto: il nome ha bisogno di tutta la riga */
+  .riga-giocatore {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "dati prezzi" "bottoni bottoni";
+    gap: var(--s2);
+  }
+  .dati { grid-area: dati; }
+  .prezzi { grid-area: prezzi; }
+  .bottoni { grid-area: bottoni; }
+  .bottoni button { flex: 1; min-height: 36px; }
+
+  .listone { max-height: none; }
   .bolla { max-width: 100%; }
-  .conversazione { max-height: 340px; }
-  .bolla-coach { right: 12px; bottom: 12px; padding: 10px 16px; }
+  .conversazione { max-height: 50vh; }
+  .bolla-coach { right: var(--s3); bottom: var(--s3); }
+  .griglia-piano, .griglia-reparti { gap: var(--s3); }
+  .grosso { font-size: 26px; }
 }

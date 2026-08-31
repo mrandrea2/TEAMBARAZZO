@@ -194,11 +194,13 @@ export function analizzaElenco(testo, stato = {}) {
 export function trovaGiocatore(nome, ruolo) {
   const n = normalizza(nome);
   if (!n) return null;
-  const perRuolo = ruolo ? DB.filter((p) => p.r === ruolo) : DB;
+  // I segnaposto non sono giocatori veri: non devono mai essere agganciati
+  const veri = DB.filter((p) => !p.tags.includes("escluso"));
+  const perRuolo = ruolo ? veri.filter((p) => p.r === ruolo) : veri;
   const cerca = (lista) =>
     lista.find((p) => normalizza(p.n) === n) ||
     lista.find((p) => normalizza(p.n).startsWith(n)) ||
     lista.find((p) => normalizza(p.n).split(" ").includes(n)) ||
     lista.find((p) => normalizza(p.n).includes(n));
-  return cerca(perRuolo) || cerca(DB) || null;
+  return cerca(perRuolo) || cerca(veri) || null;
 }

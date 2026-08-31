@@ -179,7 +179,6 @@ I nomi che tornano dal modello vengono riagganciati al listone: se ne inventa un
 
 In fondo a ogni fase, e a un tocco dal pulsante rotondo in basso a destra.
 
-Non è un assistente generico: a ogni domanda gli viene rispedita la fotografia dell'asta — crediti in cassa, slot vuoti per reparto, tetti calcolati, chi è già tuo, chi è già andato ad altri. Quindi quando gli chiedi *"fino a quanto posso spingere sul prossimo attaccante?"* risponde con il numero giusto per te, non con un consiglio da manuale.
 
 Tiene il filo del discorso: puoi chiedere di seguito senza ripetere il contesto.
 
@@ -198,3 +197,41 @@ E soprattutto le due matematiche, che non vanno mai confuse: **a buste chiuse** 
 Le domande pronte cambiano da sola a seconda della fase. In diretta diventano *"Chi prendo adesso e fino a quanto?"*, *"Su cosa non devo spendere?"*, *"Mi conviene aspettare o alzare subito?"*.
 
 La lente ⌕ accanto a ogni giocatore del listone gira la domanda al coach: cerca le ultime notizie e ti dice anche se conviene a te, con i crediti che hai.
+
+
+---
+
+## Spoglio delle buste (fase 2)
+
+Se tutti consegnano un Excel invece di un foglio scritto a mano, l'assegnazione dei giocatori si fa in un colpo solo.
+
+### Il modello da distribuire
+
+`public/modello-busta.xlsx`, scaricabile anche dall'app. Ogni partecipante lo compila: scrive il nome squadra, l'ora di consegna e la lista di nomi con le offerte. Il foglio fa da solo il resto — ruolo, squadra reale e quotazione compaiono automaticamente, i doppioni si colorano di rosso, e in alto una casella dice **BUSTA VALIDA** solo quando è tutto a posto. C'è il listone completo in un foglio a parte e le regole in un altro.
+
+### Le regole di assegnazione
+
+1. Si valutano tutte le offerte di tutte le squadre insieme, dalla più alta alla più bassa. Non busta per busta: aprire in ordine avvantaggerebbe chi viene letto per primo.
+2. Il giocatore va a chi ha offerto di più.
+3. A parità vince chi ha consegnato prima — per questo serve la casella con data e ora.
+4. Un'offerta decade se quella squadra ha già esaurito il budget o riempito quel reparto: il giocatore passa a chi ha offerto meno.
+5. Chi resta con la rosa incompleta va all'asta a chiamata coi crediti che gli avanzano.
+
+Ogni squadra tiene sempre almeno 1 credito per ogni slot ancora vuoto, così nessuno chiude l'asta con la rosa monca.
+
+### Come si usa
+
+Carichi tutti i file insieme, premi **Apri le buste** e arriva il tabellone: cosa ha preso ogni squadra, a che prezzo, quanto le resta in cassa e quanti slot deve ancora riempire. **Copia per il gruppo** ti mette tutto negli appunti in formato leggibile.
+
+**Carica i miei esiti** traduce il tabellone nella tua situazione personale: i tuoi giocatori diventano presi coi prezzi giusti, tutti gli altri escono dal listone, e ti porta direttamente alla diretta con la cassa già aggiornata.
+
+C'è anche il dettaglio delle offerte decadute, così se qualcuno protesta gli fai vedere esattamente perché ha perso quel giocatore.
+
+### Una nota sulla fiducia
+
+Se sei tu a raccogliere le buste e a fare lo spoglio, e nel frattempo giochi, qualcuno potrà sempre dire che hai visto le offerte altrui prima di consegnare la tua. Due accorgimenti che tolgono ogni dubbio:
+
+- consegna la tua busta per primo e falla vedere a tutti, oppure mandala a una persona che non gioca
+- fai lo spoglio in diretta davanti al gruppo, e condividi tutti i file dopo l'apertura
+
+Il tabellone è ricostruibile da chiunque abbia gli stessi file: le regole sono deterministiche, non c'è margine di scelta.

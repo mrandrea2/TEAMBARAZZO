@@ -4,6 +4,7 @@ import { dispari, chiave, cassa, pianoDiretta, candidati, alternative, riassunto
 import Pallone from "./Pallone.jsx";
 import Studio from "./Studio.jsx";
 import Coach from "./Coach.jsx";
+import Spoglio from "./Spoglio.jsx";
 
 const CHIAVE_SALVATAGGIO = "team-barazzo-v2";
 
@@ -161,6 +162,28 @@ export default function App() {
     setMirini(voci.map(({ p, cifra }) => ({ id: p.id, tetto: cifra })));
   }
 
+  /** Traduce il tabellone dello spoglio nella mia situazione personale. */
+  function applicaEsiti(esito, mia) {
+    const nuovoStato = { ...stato };
+    const nuoviPrezzi = { ...prezzi };
+    // Tutto ciò che è stato assegnato a qualcuno esce dal listone
+    esito.assegnazioni.forEach(({ p, squadra, prezzo }) => {
+      if (squadra === mia.nome) {
+        nuovoStato[p.id] = "preso";
+        nuoviPrezzi[p.id] = prezzo;
+      } else {
+        nuovoStato[p.id] = "perso";
+      }
+    });
+    // I miei nomi rimasti in busta e non aggiudicati sono persi
+    DB.forEach((p) => {
+      if (nuovoStato[p.id] === "busta") nuovoStato[p.id] = "perso";
+    });
+    setStato(nuovoStato);
+    setPrezzi(nuoviPrezzi);
+    setFase("diretta");
+  }
+
   function fuori(p) {
     setStato((s) => ({ ...s, [p.id]: "perso" }));
   }
@@ -231,14 +254,11 @@ export default function App() {
       <header className="testata">
         <div className="testata-interno">
           <div className="stemma">
-            <Pallone dimensione={72} />
-            <div>
+            <Pallone dimensione={84} />
+            <div className="identita">
+              <div className="occhiello">SALA ASTE · SERIE A 2026/27</div>
               <h1>{SQUADRA}</h1>
-              <div className="sottotitolo">Serie A 2026/27 · {BUDGET} crediti</div>
-              <div className="presidente">
-                <img src="/barazzo.jpeg" alt="" />
-                <span>Andrea · presidente e allenatore</span>
-              </div>
+              <div className="sottotitolo">{BUDGET} crediti · rosa da 25</div>
             </div>
           </div>
           <div className="contatori">
@@ -249,9 +269,10 @@ export default function App() {
         </div>
         <nav className="fasi">
           {[
-            ["buste", "1 · Le buste"],
-            ["esito", "2 · Esito"],
-            ["diretta", "3 · Diretta"],
+            ["buste", "1 · Buste"],
+            ["spoglio", "2 · Spoglio"],
+            ["esito", "3 · Esito"],
+            ["diretta", "4 · Diretta"],
           ].map(([k, l]) => (
             <button key={k} onClick={() => setFase(k)} className={"fase" + (fase === k ? " attiva" : "")}>
               {l}
@@ -396,7 +417,10 @@ export default function App() {
           </>
         )}
 
-        {/* ================= FASE 2 — ESITO DELLE BUSTE ================= */}
+        {/* ================= FASE 2 — SPOGLIO ================= */}
+        {fase === "spoglio" && <Spoglio onApplicaEsiti={applicaEsiti} />}
+
+        {/* ================= FASE 3 — ESITO A MANO ================= */}
         {fase === "esito" && (
           <section className="pannello">
             <div className="pannello-testa">
