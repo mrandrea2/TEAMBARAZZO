@@ -235,3 +235,11 @@ Se sei tu a raccogliere le buste e a fare lo spoglio, e nel frattempo giochi, qu
 - fai lo spoglio in diretta davanti al gruppo, e condividi tutti i file dopo l'apertura
 
 Il tabellone è ricostruibile da chiunque abbia gli stessi file: le regole sono deterministiche, non c'è margine di scelta.
+
+---
+
+## Stato al 1° settembre 2026, ore 20 — mercato chiuso
+
+Listone: 532 giocatori, i 518 ufficiali di fantacalcio.it più gli arrivi successivi, meno chi ha lasciato la Serie A. Ultime ufficialità applicate: Woltemade e Pape Sarr alla Juventus, Rowe all'Atalanta, Gudmundsson alla Lazio, Nzola al Cagliari, Mandragora al Torino, Mbangula al Bologna, Zeballos al Monza; usciti David, Kuhn, Fofana e Bondo.
+
+La busta caricata nell'app è quella consegnata: 25 nomi, 250 crediti. Da qui in poi si usa la fase Esito o lo Spoglio, e poi la Diretta.

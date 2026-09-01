@@ -126,7 +126,7 @@ const RAW = [
   ["Obert", "Cagliari", "D", 7, 2, "8.ds,e", "valore di mercato 15", ""],
   ["Romagnoli", "Lazio", "D", 7, 4, "dc", "valore di mercato 22", ""],
   ["Sutalo J.", "Lazio", "D", 7, 3, "dc", "valore di mercato 19", ""],
-  ["Tomori", "Milan", "D", 7, 1, "dc", "valore di mercato 8", ""],
+  ["Tomori", "Milan", "D", 7, 1, "dc", "valore di mercato 8", "Fuori rosa per scelta tecnica al Milan"],
   ["Ahanor", "Atalanta", "D", 6, 2, "b.ds,e", "valore di mercato 14", "Distrazione agli adduttori"],
   ["Bella-Kotchap", "Venezia", "D", 6, 2, "dc", "valore di mercato 13", ""],
   ["Bellanova", "Atalanta", "D", 6, 4, "04,e", "valore di mercato 17", ""],
@@ -274,7 +274,7 @@ const RAW = [
   ["Atta", "Fiorentina", "C", 16, 5, "", "valore di mercato 86", ""],
   ["De Bruyne", "Napoli", "C", 16, 5, "", "valore di mercato 107", ""],
   ["Zaccagni", "Lazio", "C", 16, 5, "w.a", "valore di mercato 88", ""],
-  ["Gudmundsson A.", "Fiorentina", "C", 13, 3, "ta", "valore di mercato 40", ""],
+  ["Gudmundsson A.", "Lazio", "C", 13, 3, "ta", "valore di mercato 40", ""],
   ["Taylor K.", "Lazio", "C", 13, 5, "c,t", "valore di mercato 57", ""],
   ["Vlasic", "Torino", "C", 13, 5, "", "valore di mercato 75", ""],
   ["Alajbegovic", "Juventus", "C", 12, 5, "w,t", "valore di mercato 50", ""],
@@ -288,7 +288,7 @@ const RAW = [
   ["Samardzic", "Atalanta", "C", 12, 4, "c,t", "valore di mercato 41", "Fuori dall'undici dopo gli arrivi di Kessié e Gaetano"],
   ["Baldanzi", "Genoa", "C", 11, 3, "t", "valore di mercato 30", ""],
   ["Ekkelenkamp", "Udinese", "C", 11, 4, "c,t", "valore di mercato 45", ""],
-  ["Rowe", "Bologna", "C", 11, 4, "w,t", "valore di mercato 44", "Resta al Bologna, ma è finito nel mirino della Juventus"],
+  ["Rowe", "Atalanta", "C", 11, 4, "w,t", "valore di mercato 44", "Passato all'Atalanta il 1° settembre: gerarchie di Sarri da verificare"],
   ["Zambo Anguissa", "Napoli", "C", 11, 5, "c", "valore di mercato 47", ""],
   ["Zielinski", "Inter", "C", 11, 4, "c", "valore di mercato 45", ""],
   ["Casadei", "Torino", "C", 10, 4, "c,t", "valore di mercato 32", ""],
@@ -306,7 +306,7 @@ const RAW = [
   ["Frattesi", "Lazio", "C", 9, 5, "", "valore di mercato 68", ""],
   ["Isaksen", "Lazio", "C", 9, 2, "w,a", "valore di mercato 22", ""],
   ["Kone I.", "Sassuolo", "C", 9, 2, "c", "valore di mercato 20", ""],
-  ["Mandragora", "Fiorentina", "C", 9, 2, "c", "valore di mercato 23", "Fuori dall'undici: Grosso schiera Oulai, Fagioli e Ndour"],
+  ["Mandragora", "Torino", "C", 9, 2, "c", "valore di mercato 23", "Fuori dall'undici: Grosso schiera Oulai, Fagioli e Ndour"],
   ["Pasalic", "Atalanta", "C", 9, 3, "c,t", "valore di mercato 24", ""],
   ["Cambiaghi", "Bologna", "C", 8, 2, "w,a", "valore di mercato 21", ""],
   ["Colpani", "Monza", "C", 8, 3, "t", "valore di mercato 25", ""],
@@ -363,7 +363,6 @@ const RAW = [
   ["Cissé A.", "Milan", "C", 5, 5, "w,t", "valore di mercato 25", ""],
   ["Dele-Bashiru", "Lazio", "C", 5, 2, "cxc", "valore di mercato 13", ""],
   ["Felici", "Cagliari", "C", 5, 1, "", "valore di mercato 8", ""],
-  ["Fofana Y.", "Milan", "C", 5, 1, "m,c", "valore di mercato 10", ""],
   ["Gandelman", "Lecce", "C", 5, 1, "c,t", "valore di mercato 10", ""],
   ["Grillitsch", "Frosinone", "C", 5, 1, "m,c", "valore di mercato 10", ""],
   ["Jashari", "Milan", "C", 5, 2, "c", "valore di mercato 13", ""],
@@ -388,7 +387,7 @@ const RAW = [
   ["El Aynaoui", "Roma", "C", 4, 5, "m,c", "valore di mercato 18", ""],
   ["Fabbian", "Parma", "C", 4, 1, "c,t", "valore di mercato 8", ""],
   ["Fini", "Genoa", "C", 4, 4, "w", "valore di mercato 13", ""],
-  ["Fitz-Jim", "Torino", "C", 4, 5, "m,c", "valore di mercato 18", ""],
+  ["Fitz-Jim", "Torino", "C", 4, 5, "m,c", "valore di mercato 18", "Il ritorno di Mandragora al Torino gli toglie spazio"],
   ["Folorunsho", "Monza", "C", 4, 1, "c,t", "valore di mercato 5", ""],
   ["IIkhan", "Torino", "C", 4, 2, "m,c", "valore di mercato 10", ""],
   ["Koutsoupias", "Frosinone", "C", 4, 3, "c", "valore di mercato 11", ""],
@@ -407,7 +406,7 @@ const RAW = [
   ["Hasa", "Frosinone", "C", 3, 1, "c,t", "valore di mercato 5", ""],
   ["Helgason", "Venezia", "C", 3, 1, "c,t", "valore di mercato 3", ""],
   ["Maleh", "Lecce", "C", 3, 2, "m,c", "valore di mercato 7", ""],
-  ["Masini", "Frosinone", "C", 3, 2, "m,c", "valore di mercato 8", ""],
+  ["Masini", "Frosinone", "C", 3, 3, "m,c", "valore di mercato 8", ""],
   ["Musah", "Milan", "C", 3, 5, "c,w", "valore di mercato 15", ""],
   ["Ordonez C.", "Parma", "C", 3, 1, "m,c", "valore di mercato 5", ""],
   ["Sorensen O.", "Parma", "C", 3, 4, "c", "valore di mercato 12", ""],
@@ -421,10 +420,9 @@ const RAW = [
   ["Fadera", "Cagliari", "C", 2, 5, "w", "valore di mercato 12", ""],
   ["Forson O.", "Monza", "C", 2, 1, "w,t", "valore di mercato 1", ""],
   ["Lipani", "Sassuolo", "C", 2, 2, "m,c", "valore di mercato 5", ""],
-  ["Venturino", "Genoa", "C", 2, 1, "", "valore di mercato 4", ""],
+  ["Venturino", "Genoa", "C", 2, 2, "", "valore di mercato 4", ""],
   ["Anjorin", "Torino", "C", 1, 4, "c,t", "valore di mercato 4", ""],
   ["Belahyane", "Lazio", "C", 1, 3, "m,c", "valore di mercato 3", ""],
-  ["Bondo", "Milan", "C", 1, 1, "m,c,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Comotto", "Milan", "C", 1, 1, "m,c", "valore di mercato 1", ""],
   ["Cremaschi", "Parma", "C", 1, 3, "e,c", "valore di mercato 3", ""],
   ["Dagasso", "Venezia", "C", 1, 1, "c", "valore di mercato 1", ""],
@@ -442,18 +440,21 @@ const RAW = [
   ["Liteta", "Cagliari", "C", 1, 1, "m,c", "valore di mercato 1", ""],
   ["Lovric", "Udinese", "C", 1, 1, "m,c,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Mazzitelli", "Como", "C", 1, 1, "m,c,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
+  ["Mbangula", "Bologna", "C", 1, 1, "w,a,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Pape Matar Sarr", "Juventus", "C", 1, 1, "m,c,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Payero", "Udinese", "C", 1, 1, "m,c,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
+  ["Pedro Goncalves", "Lazio", "C", 1, 1, "w,t,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Prati", "Cagliari", "C", 1, 1, "m,c,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Przyborek", "Lazio", "C", 1, 5, "w,t", "valore di mercato 5", ""],
   ["Zarraga", "Udinese", "C", 1, 4, "m,c", "valore di mercato 4", ""],
+  ["Zeballos", "Monza", "C", 1, 1, "w,a,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Malen", "Roma", "A", 36, 5, "pc", "valore di mercato 414", ""],
   ["Martinez L.", "Inter", "A", 34, 5, "pc", "valore di mercato 367", ""],
   ["Thuram", "Inter", "A", 28, 5, "pc", "valore di mercato 263", ""],
   ["Hojlund", "Napoli", "A", 27, 5, "pc", "valore di mercato 257", ""],
   ["Ramos G.", "Milan", "A", 27, 5, "pc", "valore di mercato 228", ""],
   ["Kean", "Como", "A", 25, 5, "pc", "valore di mercato 187", "Passato al Como: 10 di prestito, 25 di obbligo di riscatto, 5 di bonus"],
-  ["Kolo Muani", "Juventus", "A", 25, 5, "pc", "valore di mercato 211", ""],
+  ["Kolo Muani", "Juventus", "A", 25, 5, "pc", "valore di mercato 211", "La Juventus ha ufficializzato Woltemade: concorrenza per il posto"],
   ["Yildiz", "Juventus", "A", 22, 5, "a", "valore di mercato 150", "Infortunio al piede, almeno due mesi di stop"],
   ["Douvikas", "Como", "A", 21, 5, "pc", "valore di mercato 170", "Con l'arrivo di Kean perde il posto da titolare"],
   ["Davis K.", "Udinese", "A", 19, 5, "pc", "valore di mercato 109", ""],
@@ -465,7 +466,7 @@ const RAW = [
   ["Dovbyk", "Bologna", "A", 15, 4, "pc", "valore di mercato 58", ""],
   ["Dybala", "Roma", "A", 15, 5, "", "valore di mercato 95", ""],
   ["Laurienté", "Sassuolo", "A", 15, 5, "a", "valore di mercato 86", ""],
-  ["Simeone", "Torino", "A", 15, 5, "pc", "valore di mercato 80", ""],
+  ["Simeone", "Torino", "A", 15, 4, "pc", "valore di mercato 80", ""],
   ["Castro S.", "Roma", "A", 14, 5, "pc", "valore di mercato 76", ""],
   ["Pellegrino M.", "Fiorentina", "A", 14, 3, "pc", "valore di mercato 50", "La Fiorentina ha preso Beto per 20 milioni e Gnonto dal Leeds"],
   ["Raspadori", "Atalanta", "A", 14, 5, "a", "valore di mercato 76", ""],
@@ -484,7 +485,6 @@ const RAW = [
   ["Ratkov", "Lazio", "A", 10, 2, "pc", "valore di mercato 26", ""],
   ["Romero D.", "Parma", "A", 10, 3, "pc", "valore di mercato 37", ""],
   ["Cutrone", "Monza", "A", 9, 3, "pc", "valore di mercato 33", "Juric gli preferisce Varela"],
-  ["David", "Juventus", "A", 9, 4, "pc", "valore di mercato 37", ""],
   ["Geubbels", "Lecce", "A", 9, 2, "pc", "valore di mercato 23", ""],
   ["Ghedjemis", "Frosinone", "A", 9, 3, "w.a", "valore di mercato 27", ""],
   ["Osmajic", "Genoa", "A", 8, 3, "pc", "valore di mercato 30", ""],
@@ -522,7 +522,6 @@ const RAW = [
   ["Robinson J.", "Monza", "A", 4, 2, "a", "valore di mercato 10", ""],
   ["Ekhator", "Juventus", "A", 3, 3, "a", "valore di mercato 10", ""],
   ["Elphege", "Parma", "A", 3, 3, "pc", "valore di mercato 11", ""],
-  ["Kuhn", "Como", "A", 3, 1, "w,a", "valore di mercato 5", ""],
   ["N'Dri", "Lecce", "A", 3, 4, "w.a", "valore di mercato 15", ""],
   ["Lontani", "Parma", "A", 2, 4, "a", "valore di mercato 10", ""],
   ["Alvarez", "Sassuolo", "A", 1, 1, "pc,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
@@ -538,10 +537,11 @@ const RAW = [
   ["Luvumbo", "Cagliari", "A", 1, 1, "w,a,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Monteiro", "Lecce", "A", 1, 1, "w,a,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Ngonge", "Monza", "A", 1, 1, "w,a,nonquotato,titolare", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega — parte titolare"],
-  ["Nzola", "Fiorentina", "A", 1, 1, "pc,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
+  ["Nzola", "Cagliari", "A", 1, 1, "pc,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Pellegri", "Torino", "A", 1, 1, "pc,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
   ["Trepy", "Cagliari", "A", 1, 2, "pc", "valore di mercato 2", ""],
   ["Vaz", "Roma", "A", 1, 4, "pc", "valore di mercato 4", ""],
+  ["Woltemade", "Juventus", "A", 1, 1, "pc,nonquotato", "senza quotazione ufficiale", "Arrivato dopo il listone ufficiale: quotazione da concordare in lega"],
 ];
 
 export const DB = RAW.map((r, i) => ({
@@ -570,28 +570,40 @@ export const AGGR = {
 };
 
 export const BUDGET = 250;
-export const AGGIORNATO_AL = "1 settembre 2026, mercato chiuso";
+export const AGGIORNATO_AL = "1 settembre 2026, ore 20 — mercato chiuso";
 
 /**
  * LA BUSTA DEL TEAM BARAZZO — 25 nomi, 249 crediti, 1 di riserva.
  * Costruita sulle quotazioni ufficiali, evitando infortunati e situazioni aperte.
  */
 export const PROPOSTA = {
-  // Portieri — 19
-  "Meret|P": 11, "Palmisani|P": 5, "Corvi|P": 3,
-
-  // Difensori — 80: Dimarco è il primo colpo
-  "Dimarco|D": 41, "Idzes|D": 7, "Obert|D": 7, "Fortini|D": 5,
-  "Bracaglia|D": 5, "Haps|D": 5, "Mitaj|D": 5, "Comert|D": 5,
-
-  // Centrocampisti — 64: otto titolari, nessun panchinaro
-  "Vlasic|C": 13, "Politano|C": 11, "Gaetano|C": 9, "Schmid|C": 9,
-  "Pobega|C": 7, "Adzic|C": 5, "Fitz-Jim|C": 5, "Busio|C": 5,
-
-  // Attaccanti — 86: Malen è il secondo colpo
-  "Malen|A": 41, "Simeone|A": 17, "Colombo|A": 11,
-  "Ghedjemis|A": 9, "Camarda|A": 5, "Ekhator|A": 3,
+  // Busta consegnata definitiva — 1° settembre 2026, 25 nomi, 250 crediti
+  "Meret|P": 13,
+  "Milinkovic-Savic V.|P": 2,
+  "Falcone|P": 1,
+  "Dimarco|D": 37,
+  "Spinazzola|D": 12,
+  "Chalobah T.|D": 9,
+  "De Winter|D": 4,
+  "Idzes|D": 3,
+  "Wesley|D": 9,
+  "Molina N.|D": 2,
+  "Carlos Augusto|D": 1,
+  "Paz N.|C": 37,
+  "Vlasic|C": 21,
+  "Gaetano|C": 9,
+  "Baturina|C": 7,
+  "Cacciamani|C": 1,
+  "Orsolini|C": 2,
+  "Frendrup|C": 1,
+  "Zaniolo|C": 2,
+  "Malen|A": 45,
+  "Colombo|A": 13,
+  "Ghedjemis|A": 3,
+  "Castro S.|A": 7,
+  "Simeone|A": 7,
+  "Dybala|A": 2,
 };
 
-export const COLPI = ["Malen|A", "Dimarco|D", "Simeone|A"];
+export const COLPI = ["Malen|A", "Dimarco|D", "Paz N.|C"];
 export const SQUADRA = "Team Barazzo";
